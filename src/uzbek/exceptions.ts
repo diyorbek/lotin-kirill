@@ -1,4 +1,4 @@
-import type { ExceptionalWord } from '.';
+import type { ExceptionalWord } from './types';
 
 // Words that don't follow the rules, mostly loanwords, as [latin1995, cyrillic].
 // Most come from the 1976 spelling dictionary (Ibrohimov).

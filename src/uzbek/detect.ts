@@ -1,7 +1,7 @@
-import type { Alphabet } from '.';
 import { CYRILLIC_TO_LATIN1995 } from './cyrillic';
 import { unifyApostrophes } from './latin1995';
 import { LATIN1995_TO_LATIN2026, LATIN2026_TO_LATIN1995 } from './latin2026';
+import type { Alphabet } from './types';
 
 // Letters only one alphabet uses, taken from the letter tables. The order
 // matters: a word with any Cyrillic letter is Cyrillic, even if it mixes in Latin.
