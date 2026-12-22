@@ -73,9 +73,12 @@ export function createTransliterator({
     let end = 0;
 
     for (const [alphabet, run] of splitByAlphabet(text)) {
+      // A line without letters stays as it is
+      const transliterateRun = alphabet ? paths[alphabet][to] : unchanged;
+
       end += run.length;
 
-      const [converted, convertedCuts] = paths[alphabet][to](
+      const [converted, convertedCuts] = transliterateRun(
         run,
         output.cutsBefore(end),
       );
