@@ -2,6 +2,7 @@ import type { Definition } from '../engine';
 import { isURL, ROMAN_NUMBER } from '../skip';
 import { CYRILLIC_DATE, LATIN_DATE } from './dates';
 import { APOSTROPHE, TURNED_COMMA, unifyApostrophes } from './latin1995';
+import { CYRILLIC_LINKING, LATIN_LINKING } from './linking';
 
 const VOWELS = 'аоэеиуўёюя';
 
@@ -68,7 +69,10 @@ export const LATIN1995_TO_CYRILLIC: Definition = {
     [/gʼg(?=[au])/, 'ққ'], // togʻga → тоққа
     [new RegExp(`(?<=^(?:${LATIN_STEMS_IN_G}))gg(?=[au])`), 'кк'], // teggan → теккан
   ],
-  textRules: [[LATIN_DATE, ' ']], // 25-mart → 25 март
+  textRules: [
+    [LATIN_DATE, ' '], // 25-mart → 25 март
+    [LATIN_LINKING, ''], // sen-u men → сену мен
+  ],
   normalize: unifyApostrophes,
   skip: [ROMAN_NUMBER, isURL],
 };
@@ -131,6 +135,9 @@ export const CYRILLIC_TO_LATIN1995: Definition = {
       `g${TURNED_COMMA}g`,
     ], // тоққа → togʻga
   ],
-  textRules: [[CYRILLIC_DATE, '-']], // 25 март → 25-mart
+  textRules: [
+    [CYRILLIC_DATE, '-'], // 25 март → 25-mart
+    ...CYRILLIC_LINKING, // сену мен → sen-u men
+  ],
   skip: [ROMAN_NUMBER, isURL],
 };
