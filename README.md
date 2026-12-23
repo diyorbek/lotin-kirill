@@ -112,7 +112,20 @@ const transliterator = createTransliterator({ exceptions });
 transliterator.transliterate('litsey', { from: 'latin1995', to: 'cyrillic' }); // -> 'лицей' (not 'литсей')
 ```
 
-With UNPKG, add `<script src="https://unpkg.com/lotin-kirill/dist/exceptions.umd.js"></script>` and use `lotinKirill.exceptions`.
+The same import has a short list of abbreviations, kept apart so you choose whether to use it. In an abbreviation made of first letters, a word that starts with ё, я, ю or е gives a single `Y`:
+
+```js
+import { abbreviations, exceptions } from 'lotin-kirill/exceptions';
+
+const transliterator = createTransliterator({
+  exceptions: [...exceptions, ...abbreviations],
+});
+
+transliterator.transliterate('ЯТТ', { from: 'cyrillic', to: 'latin1995' }); // -> 'YTT' (not 'YATT')
+transliterator.transliterate('YTT', { from: 'latin1995', to: 'cyrillic' }); // -> 'ЯТТ' (not 'ЙТТ')
+```
+
+With UNPKG, add `<script src="https://unpkg.com/lotin-kirill/dist/exceptions.umd.js"></script>` and use `lotinKirill.exceptions` and `lotinKirill.abbreviations`.
 
 The list also has the first words of izofa phrases. In Latin the izofa after a vowel is `-yi`: `нуқтаи назар` → `nuqtayi nazar`, `дуои бад` → `duoyi bad`.
 
