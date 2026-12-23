@@ -116,7 +116,7 @@ describe('Linking -u, -yu', () => {
     expect(t.toCyrillic('https://t.me/sen-u men')).toBe(
       'https://t.me/sen-u мен',
     );
-    expect(t.toCyrillic('kun.uz-u daryo.uz')).toBe('kun.uz-u daryo.uz');
+    expect(t.toCyrillic('kun.uz-u daryo.uz')).toBe('kun.uz-у daryo.uz'); // only the link stays, as in kun.uz-да
   });
 
   test('every direction, with the list of exceptions too', () => {

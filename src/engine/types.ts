@@ -28,8 +28,13 @@ export interface Definition extends Exceptions {
    * `$` patterns. A match that starts inside an exception is left alone.
    */
   textRules?: Array<[RegExp, string]>;
-  /** Tokens to leave as they are, e.g. Roman numerals or URLs. */
+  /** Tokens to leave as they are, e.g. Roman numerals. */
   skip?: Array<RegExp | ((token: string) => boolean)>;
+  /**
+   * Parts of a token to leave as they are, e.g. links: [start, end] of each, in
+   * order. What is around them is transliterated as a token of its own.
+   */
+  skipParts?: (token: string) => ReadonlyArray<[start: number, end: number]>;
   /** What a word is. Default: letters, combining marks and apostrophes. */
   word?: RegExp;
   /** Clean-up of the lowercased word before matching. Must keep the length. */
