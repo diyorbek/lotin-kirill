@@ -50,6 +50,9 @@ describe('Izofa after a vowel', () => {
     ({ cyrillic, latin, back }) => {
       expect(toLatin(cyrillic)).toBe(latin);
       expect(toLatin(back)).toBe(latin);
+      // Back to -йи, not to -и. After о the 1976 spelling dictionary and Orif
+      // Tolib (oriftolib/1895) write the izofa with й: дуойи бад, адойи тамом.
+      // The variant with -и is read, so a round trip through Latin gives -йи.
       expect(toCyrillic(latin)).toBe(back);
     },
   );
