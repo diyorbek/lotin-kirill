@@ -94,17 +94,26 @@ export function restoreLetterCase(
     : capitalize(replacement);
 }
 
-/** Put the original capitals back on an exception: as written, lower, UPPER or Capitalized. */
-export function restoreWordCase(entry: Entry, source: string): string {
-  if (source === entry.key) {
+/**
+ * Put the original capitals back on an exception: as written, lower, UPPER or
+ * Capitalized. `letters` is the source split into its letters. A word is in
+ * capitals when each letter starts with one, so AYQSh, with sh as Sh, is too.
+ */
+export function restoreWordCase(entry: Entry, letters: string[]): string {
+  if (letters.join('') === entry.key) {
     return entry.target;
   }
 
-  const cased = Array.from(source).filter(hasCase);
+  // The first cased character of each letter
+  const initials = letters.flatMap((letter) => {
+    const initial = Array.from(letter).find(hasCase);
 
-  if (cased.length && cased.every(isUpper)) {
+    return initial === undefined ? [] : [initial];
+  });
+
+  if (initials.length && initials.every(isUpper)) {
     return entry.lower.toUpperCase();
   }
 
-  return isUpper(cased[0]) ? capitalize(entry.lower) : entry.lower;
+  return isUpper(initials[0]) ? capitalize(entry.lower) : entry.lower;
 }

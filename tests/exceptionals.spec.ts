@@ -30,6 +30,14 @@ describe('Extending exceptions', () => {
     });
   });
 
+  test('a word in capitals with sh or ch written as Sh or Ch', () => {
+    const t = latin1995Cyrillic([['choyshab', 'чойшаб']]);
+
+    expect(t.toCyrillic('ChOYShAB')).toBe('ЧОЙШАБ');
+    expect(t.toCyrillic('ChOYShABlar')).toBe('ЧОЙШАБлар');
+    expect(t.toCyrillic('Choyshab')).toBe('Чойшаб');
+  });
+
   test('Invalid exceptional', () => {
     expect(() =>
       createTransliterator({ exceptions: [{ latin1995: '', cyrillic: 'a' }] }),

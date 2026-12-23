@@ -123,7 +123,8 @@ export class Transliteration {
       return;
     }
 
-    const found = this.tokenExceptions.find(this.prepare(token));
+    const prepared = this.prepare(token);
+    const found = this.tokenExceptions.find(prepared);
     let from = 0;
 
     if (found) {
@@ -134,7 +135,7 @@ export class Transliteration {
         output,
         source,
         start,
-        restoreWordCase(entry, source),
+        restoreWordCase(entry, this.splitLetters(source, prepared)),
       );
       from = length;
     }
@@ -166,12 +167,34 @@ export class Transliteration {
         output,
         source,
         start,
-        restoreWordCase(entry, source),
+        restoreWordCase(entry, this.splitLetters(source, prepared)),
       );
       from = length;
     }
 
     this.writeLetters(output, word, prepared, start, from);
+  }
+
+  /**
+   * `text` split into its letters, the longest first: AYQSh → A, Y, Q, Sh.
+   * `prepared` is the prepared word that `text` starts.
+   */
+  private splitLetters(text: string, prepared: string): string[] {
+    const letters: string[] = [];
+    let i = 0;
+
+    while (i < text.length) {
+      let length = Math.min(this.longestLetter, text.length - i);
+
+      while (length > 1 && !this.letters.has(prepared.slice(i, i + length))) {
+        length--;
+      }
+
+      letters.push(text.slice(i, i + length));
+      i += length;
+    }
+
+    return letters;
   }
 
   /** Writes a word from `from` on by its letters and rules. */
