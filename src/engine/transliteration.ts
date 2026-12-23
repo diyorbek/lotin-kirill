@@ -92,6 +92,10 @@ export class Transliteration {
       const output = new Output(rewritten, rewrittenCuts);
 
       for (const match of rewritten.matchAll(re)) {
+        if (this.isInException(rewritten, match.index)) {
+          continue;
+        }
+
         output.keep(match.index);
         output.replace(match.index + match[0].length, replacement);
       }
@@ -113,6 +117,32 @@ export class Transliteration {
     }
 
     return output.finish();
+  }
+
+  /** Whether the character at `index` is in the part of a word that an exception spells. */
+  private isInException(text: string, index: number): boolean {
+    const words = this.word;
+    let tokenStart = index;
+
+    while (tokenStart > 0 && /\S/.test(text[tokenStart - 1])) {
+      tokenStart--;
+    }
+
+    words.lastIndex = tokenStart;
+
+    for (
+      let match = words.exec(text);
+      match && match.index <= index;
+      match = words.exec(text)
+    ) {
+      if (index < match.index + match[0].length) {
+        const found = this.wordExceptions.find(this.prepare(match[0]));
+
+        return found !== undefined && index < match.index + found[1];
+      }
+    }
+
+    return false;
   }
 
   /** Writes a token that starts at `start` in the source of `output`. */

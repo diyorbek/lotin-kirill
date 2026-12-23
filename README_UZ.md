@@ -56,6 +56,8 @@ Kutubxona `oʻ` va `gʻ` harflarini `ʻ` (U+02BB), tutuq belgisini esa `ʼ` (U+0
 
 Sanalar lotinchada chiziqcha bilan, kirillchada boʻsh joy bilan yoziladi: `25-mart` ⇄ `25 март`, `1991-yil` ⇄ `1991 йил`, `1990-yillar` ⇄ `1990 йиллар`. Boshqa sonlar oʻzgarmaydi: `5 yil` (besh yil) ⇄ `5 йил`.
 
+Ikki soʻzni “va” kabi bogʻlagan `-u` (unlidan keyin `-yu`) lotinchada chiziqcha bilan, kirillchada birinchi soʻzga qoʻshib yoziladi: `sen-u men` ⇄ `сену мен`, `katta-yu kichik` ⇄ `каттаю кичик`. Feʼldan keyingi yuklama ikkala yozuvda ham chiziqcha bilan yoziladi: `dedim-u, …` ⇄ `дедим-у, …`. Kirillchadan oʻgirishda bu soʻzning oxiriga qarab aniqlanadi, shuning uchun oʻzi `у` bilan tugaydigan ism yoki chet soʻz ham chiziqcha olishi mumkin. Bunday soʻzni [istisno](#istisno-soʻzlar) sifatida qoʻshsangiz, u chiziqchasiz qoladi.
+
 Hech bir qoida qator oxiridan oʻtib oʻqimaydi, shuning uchun uzun matnni qatorma-qator yoki qator oxirida tugaydigan boʻlaklarda oʻgirish mumkin: natija butun matnni oʻgirgandagi bilan bir xil boʻladi.
 
 ### Alifboni aniqlash

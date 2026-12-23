@@ -61,11 +61,14 @@ export function detectText(text: string): Alphabet | undefined {
   return winner;
 }
 
+const LINKING = /-y?u$/i; // its rule reads the next word too
+
 /**
  * The text in runs of words written in one alphabet, so that rules across words
  * still apply. A word that reads the same in both Latin alphabets counts as
  * latin1995, with the same result; spaces, numbers and punctuation join the run
- * of the word after them: 25 март stays together.
+ * of the word after them: 25 март stays together. So does a linking -u with the
+ * word after it, also when only one of the two has a sign: ong-u şuur.
  *
  * Each line is split on its own, so a text gives the same runs whole and line
  * by line. A line without letters has no alphabet (undefined): nothing tells
@@ -96,6 +99,9 @@ export function splitByAlphabet(
     const lineEnd = newline === -1 ? text.length : newline + 1;
     let current: Alphabet | undefined;
     let end = lineStart; // where the last word of the current run ends
+    let previousEnd = lineStart; // where the word before that one ends
+    let linking = false; // whether the last word has a hyphen and u: ong-u
+    let signless = false; // whether it reads the same in both Latin alphabets
     let blank = true;
 
     while (match && match.index < lineEnd) {
@@ -104,16 +110,24 @@ export function splitByAlphabet(
       blank = false;
 
       if (hasLetters(word)) {
-        const alphabet = detectWord(word) ?? 'latin1995';
+        const sign = detectWord(word);
+        const inherited =
+          linking && current === 'latin2026' ? current : 'latin1995';
+        const alphabet = sign ?? inherited;
 
         if (!current) {
           startRun(alphabet, lineStart);
         } else if (alphabet !== current) {
-          startRun(alphabet, end);
+          const joinsLast = linking && signless && alphabet === 'latin2026';
+
+          startRun(alphabet, joinsLast ? previousEnd : end);
         }
 
         current = alphabet;
+        previousEnd = end;
         end = match.index + word.length;
+        linking = LINKING.test(word);
+        signless = !sign;
       }
 
       match = tokens.exec(text);
