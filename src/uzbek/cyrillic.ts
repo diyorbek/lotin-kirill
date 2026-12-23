@@ -116,6 +116,7 @@ export const CYRILLIC_TO_LATIN1995: Definition = {
     [/е{3,}/, (match: RegExpExecArray): string => 'e'.repeat(match[0].length)], // a run of 3+ е stays e
     [new RegExp(`(?<=[${VOWELS}ьъ])е`), 'ye'],
     [/(?<=[ўғ])ъ|ъ(?=е)/, ''], // ўъ → o‘, ъе → ye
+    [new RegExp(`(?<![${VOWELS}])ъ(?=[ёюя])`), ''], // съёмка → syomka, but маъюс → maʼyus
     [/(?<=ь)о/, 'yo'],
     [new RegExp(`(?<=[${VOWELS}aeiou])ц`), 'ts'], // Latin vowels too: some tests mix scripts
     [/(?<=с)ҳ/, `${APOSTROPHE}h`], // сҳ → sʼh, not sh
