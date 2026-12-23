@@ -1,5 +1,6 @@
 import type { Definition } from '../engine';
 import { findLinks, ROMAN_NUMBER } from '../skip';
+import { CYRILLIC_DAN_PAIR, LATIN_DAN_PAIR } from './danPairs';
 import { CYRILLIC_DATE, LATIN_DATE } from './dates';
 import { APOSTROPHE, TURNED_COMMA, unifyApostrophes } from './latin1995';
 import { CYRILLIC_LINKING, LATIN_LINKING } from './linking';
@@ -72,6 +73,7 @@ export const LATIN1995_TO_CYRILLIC: Definition = {
   textRules: [
     [LATIN_DATE, ' '], // 25-mart → 25 март
     [LATIN_LINKING, ''], // sen-u men → сену мен
+    [LATIN_DAN_PAIR, '-'], // kundan kunga → кундан-кунга
   ],
   normalize: unifyApostrophes,
   skip: [ROMAN_NUMBER],
@@ -141,6 +143,7 @@ export const CYRILLIC_TO_LATIN1995: Definition = {
   textRules: [
     [CYRILLIC_DATE, '-'], // 25 март → 25-mart
     ...CYRILLIC_LINKING, // сену мен → sen-u men
+    [CYRILLIC_DAN_PAIR, ' '], // кундан-кунга → kundan kunga
   ],
   skip: [ROMAN_NUMBER],
   skipParts: findLinks,

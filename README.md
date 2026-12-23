@@ -58,6 +58,8 @@ Dates take a hyphen in Latin and a space in Cyrillic: `25-mart` ⇄ `25 март
 
 The `-u` (`-yu` after a vowel) that links two words like "and" takes a hyphen in Latin and is joined to the first word in Cyrillic: `sen-u men` ⇄ `сену мен`, `katta-yu kichik` ⇄ `каттаю кичик`. The particle after a verb has a hyphen in both: `dedim-u, …` ⇄ `дедим-у, …`. From Cyrillic this goes by the ending of the word, so a name or a foreign word that ends in `у` by itself can get a hyphen too. Add such a word as an [exception](#exceptional-words) to keep it whole.
 
+A pair whose second part repeats the stem of a first part in -dan takes a hyphen in Cyrillic and a space in Latin: `тўғридан-тўғри` ⇄ `toʻgʻridan toʻgʻri`, `йилдан-йилга` ⇄ `yildan yilga`. Pairs of two stems keep the hyphen: `ундан-бундан` ⇄ `undan-bundan`. Latin writes a phrase as two words too, so from Latin a bare repeat gets the hyphen only for the stems that make such pairs, such as `koʻp`, `toʻgʻri` and `yangi`: `gapdan gap chiqdi` ⇄ `гапдан гап чиқди`. With -ga every stem does: `darsdan darsga` ⇄ `дарсдан-дарсга`.
+
 No rule reads across a line break, so a long text can be converted line by line, or in chunks that end at a line break, with the same result as a whole.
 
 ### Detecting the alphabet

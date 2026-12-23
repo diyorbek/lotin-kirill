@@ -58,6 +58,8 @@ Sanalar lotinchada chiziqcha bilan, kirillchada boʻsh joy bilan yoziladi: `25-m
 
 Ikki soʻzni “va” kabi bogʻlagan `-u` (unlidan keyin `-yu`) lotinchada chiziqcha bilan, kirillchada birinchi soʻzga qoʻshib yoziladi: `sen-u men` ⇄ `сену мен`, `katta-yu kichik` ⇄ `каттаю кичик`. Feʼldan keyingi yuklama ikkala yozuvda ham chiziqcha bilan yoziladi: `dedim-u, …` ⇄ `дедим-у, …`. Kirillchadan oʻgirishda bu soʻzning oxiriga qarab aniqlanadi, shuning uchun oʻzi `у` bilan tugaydigan ism yoki chet soʻz ham chiziqcha olishi mumkin. Bunday soʻzni [istisno](#istisno-soʻzlar) sifatida qoʻshsangiz, u chiziqchasiz qoladi.
 
+Birinchi qismi -dan qoʻshimchali takror soʻzlar kirillchada chiziqcha bilan, lotinchada ajratib yoziladi: `тўғридан-тўғри` ⇄ `toʻgʻridan toʻgʻri`, `йилдан-йилга` ⇄ `yildan yilga`. Oʻzagi boshqa-boshqa juft soʻzlar chiziqchani saqlaydi: `ундан-бундан` ⇄ `undan-bundan`. Lotinchada soʻz birikmasi ham ajratib yoziladi, shuning uchun lotinchadan qoʻshimchasiz takror faqat shunday juft hosil qiladigan oʻzaklarda chiziqcha oladi, masalan `koʻp`, `toʻgʻri`, `yangi`: `gapdan gap chiqdi` ⇄ `гапдан гап чиқди`. -ga bilan esa har qanday oʻzak oladi: `darsdan darsga` ⇄ `дарсдан-дарсга`.
+
 Hech bir qoida qator oxiridan oʻtib oʻqimaydi, shuning uchun uzun matnni qatorma-qator yoki qator oxirida tugaydigan boʻlaklarda oʻgirish mumkin: natija butun matnni oʻgirgandagi bilan bir xil boʻladi.
 
 ### Alifboni aniqlash
