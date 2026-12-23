@@ -25,7 +25,8 @@ export interface Definition extends Exceptions {
    * Rules across words, run in order on the whole text before its words are
    * transliterated. Unlike `rules`, they see the text as written: add the `i`
    * flag where case doesn't matter. The replacement is used as written, without
-   * `$` patterns. A match that starts inside an exception is left alone.
+   * `$` patterns. A match that starts inside an exception is left alone, and so
+   * is one in a part that `skipParts` finds or right next to it.
    */
   textRules?: Array<[RegExp, string]>;
   /** Tokens to leave as they are, e.g. Roman numerals. */

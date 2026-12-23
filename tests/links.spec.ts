@@ -127,6 +127,81 @@ describe('Links', () => {
     },
   );
 
+  // Rules across words (dates, the linking -u, -dan pairs) leave links alone
+  test.each([
+    'https://kun.uz/2026-yil',
+    'https://kun.uz/2026-yil-haqida',
+    'kun.uz/25-mart',
+    '(https://kun.uz/2026-yil)',
+    'kun.uz/25-mart,',
+    '25-mart@kun.uz',
+    'https://t.me/sen-u',
+    'https://kun.uz/сену',
+    'https://kun.uz/каттаю',
+    'kun.uz/тою',
+    'https://kun.uz/kundan-kunga',
+    'https://kun.uz/кундан-кунга',
+    'kun.uz/боғдан-боққа',
+  ])('%s stays as it is, alone and before a word', (link) => {
+    for (const withList of [
+      transliterator,
+      createTransliterator({ exceptions }),
+    ]) {
+      for (const [from, to] of ALL_DIRECTIONS) {
+        const word = from === 'cyrillic' ? 'бор' : 'bor';
+        const expected = to === 'cyrillic' ? 'бор' : 'bor';
+
+        expect(withList.transliterate(link, { from, to })).toBe(link);
+        expect(withList.transliterate(`${link} ${word}`, { from, to })).toBe(
+          `${link} ${expected}`,
+        );
+      }
+    }
+  });
+
+  // The link gives one side of the match, so the text next to it is none
+  test.each`
+    text                              | from           | to             | expected
+    ${'https://kun.uz/2026 йил'}      | ${'cyrillic'}  | ${'latin1995'} | ${'https://kun.uz/2026 yil'}
+    ${'kun.uz/25 март'}               | ${'cyrillic'}  | ${'latin2026'} | ${'kun.uz/25 mart'}
+    ${'https://kun.uz/kundan kunga'}  | ${'latin1995'} | ${'cyrillic'}  | ${'https://kun.uz/kundan кунга'}
+    ${'kundan kunga.uz'}              | ${'latin1995'} | ${'cyrillic'}  | ${'кундан kunga.uz'}
+    ${'yildan yil.uz'}                | ${'latin2026'} | ${'cyrillic'}  | ${'йилдан yil.uz'}
+    ${'Sayt:kun.uz/25-mart, 25-mart'} | ${'latin1995'} | ${'cyrillic'}  | ${'Сайт:kun.uz/25-mart, 25 март'}
+    ${'kun.uz 25-mart'}               | ${'latin2026'} | ${'cyrillic'}  | ${'kun.uz 25 март'}
+    ${'kun.uz 25 март kun.uz'}        | ${'cyrillic'}  | ${'latin1995'} | ${'kun.uz 25-mart kun.uz'}
+    ${'kun.uz сену мен'}              | ${'cyrillic'}  | ${'latin2026'} | ${'kun.uz sen-u men'}
+    ${'kun.uz кундан-кунга kun.uz'}   | ${'cyrillic'}  | ${'latin2026'} | ${'kun.uz kundan kunga kun.uz'}
+  `(
+    'a rule across words next to a link: $text, $from → $to',
+    ({ text, from, to, expected }) => {
+      for (const withList of [
+        transliterator,
+        createTransliterator({ exceptions }),
+      ]) {
+        expect(withList.transliterate(text, { from, to })).toBe(expected);
+      }
+    },
+  );
+
+  test('a date in a link, given in pieces', () => {
+    expect(
+      transliterator.transliterateParts(
+        ['25-', 'mart: kun.uz/25', '-', 'mart', ' 2026-', 'yil'],
+        { from: 'latin1995', to: 'cyrillic' },
+      ),
+    ).toEqual(['25 ', 'март: kun.uz/25', '-', 'mart', ' 2026 ', 'йил']);
+    expect(
+      transliterator.transliterateParts(
+        ['kun.uz/20', '26 ', 'йил 25 ', 'март'],
+        {
+          from: 'cyrillic',
+          to: 'latin2026',
+        },
+      ),
+    ).toEqual(['kun.uz/20', '26 ', 'yil 25-', 'mart']);
+  });
+
   test('a link in a sentence', () => {
     expect(
       transliterator.transliterate('Batafsil: https://fayll.uz/shahar.', {

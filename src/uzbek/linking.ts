@@ -168,7 +168,7 @@ const CONDITIONAL = 'sa(?:m|ng|k|ngiz|lar)?';
 const PRESENT = `${LATIN_LETTER}{2}[ay][ms]an`;
 const VERB = `(?:${PAST}|${CONDITIONAL}|${PRESENT})`;
 
-// Text rules also see links: fayll.uz-u, https://t.me/sen-u
+// The engine leaves links alone, but not usernames and file names: @sen-u, kitob.txt-u
 const LINK = `(?:[/@]\\S*|\\p{L}{3}\\.\\p{L}+)`;
 
 /** The hyphen before a linking -u, -yu. Not in a drawn-out sound: u-u. */

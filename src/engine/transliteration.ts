@@ -95,12 +95,17 @@ export class Transliteration {
       const output = new Output(rewritten, rewrittenCuts);
 
       for (const match of rewritten.matchAll(re)) {
-        if (this.isInException(rewritten, match.index)) {
+        const end = match.index + match[0].length;
+
+        if (
+          this.isInException(rewritten, match.index) ||
+          this.touchesSkippedPart(rewritten, match.index, end)
+        ) {
           continue;
         }
 
         output.keep(match.index);
-        output.replace(match.index + match[0].length, replacement);
+        output.replace(end, replacement);
       }
 
       [rewritten, rewrittenCuts] = output.finish();
@@ -125,13 +130,8 @@ export class Transliteration {
   /** Whether the character at `index` is in the part of a word that an exception spells. */
   private isInException(text: string, index: number): boolean {
     const words = this.word;
-    let tokenStart = index;
 
-    while (tokenStart > 0 && /\S/.test(text[tokenStart - 1])) {
-      tokenStart--;
-    }
-
-    words.lastIndex = tokenStart;
+    words.lastIndex = findTokenStart(text, index);
 
     for (
       let match = words.exec(text);
@@ -142,6 +142,35 @@ export class Transliteration {
         const found = this.wordExceptions.find(this.prepare(match[0]));
 
         return found !== undefined && index < match.index + found[1];
+      }
+    }
+
+    return false;
+  }
+
+  /**
+   * Whether the text from `start` to `end` is in a part that `skipParts` finds,
+   * or right next to one: the space in https://kun.uz/2026 йил is outside the
+   * link, but the number before it is not the year of a date.
+   */
+  private touchesSkippedPart(
+    text: string,
+    start: number,
+    end: number,
+  ): boolean {
+    const tokens = /\S+/g;
+
+    tokens.lastIndex = findTokenStart(text, start);
+
+    for (
+      let match = tokens.exec(text);
+      match && match.index <= end;
+      match = tokens.exec(text)
+    ) {
+      for (const [partStart, partEnd] of this.skipParts(match[0])) {
+        if (match.index + partStart <= end && start <= match.index + partEnd) {
+          return true;
+        }
       }
     }
 
@@ -386,6 +415,17 @@ export class Transliteration {
 
     return prepared;
   }
+}
+
+/** Where the token that has or ends at `index` starts. */
+function findTokenStart(text: string, index: number): number {
+  let start = index;
+
+  while (start > 0 && /\S/.test(text[start - 1])) {
+    start--;
+  }
+
+  return start;
 }
 
 /**
