@@ -23,6 +23,31 @@ const NOUNS_IN_GH = 'бо|бу|до|димо|мабла|то|уру|чо|чў|ё
 const VERB_ENDING = '(?=ан|ач(?!а)|у)';
 const NOUN_ENDING = '(?=а(?:ча)?(?:ми|чи|ку|ю)?$)';
 
+// After a vowel the possessive is -m, -ng, -si (bobom, bobosi), but rule 35 of
+// the 1995 rules gives parvo, avzo, obroʻ and mavqe -yim, -ying, -yi: parvoyim,
+// mavqeyi. Cyrillic writes и for -йи after е, and sometimes after о and ў:
+// мавқеи, парвои. After е the и can only be that ending, so every stem in е
+// takes the y (толеи → toleyi). After о and ў only the listed words do: доим
+// and қоида are words of their own.
+const CYRILLIC_STEMS_IN_O = [
+  'авзо', // avzo
+  'обрў', // obroʻ
+  'парво', // parvo
+].join('|');
+const POSSESSIVE_ENDING =
+  '(?=(?:м|нг|миз|нгиз)?(?:ни|нинг|га|гача|да|дан|даги|дек|дай|дир|гина|ми|ку|чи|ча)?$)';
+
+// Latin writes -yi after any vowel, and stems in ey end the same way: muzeyi,
+// from muzey, is музейи. So the y goes only after the stems in e that Cyrillic
+// writes with -еи: mavqeyi → мавқеи. After o it stays, as the books mostly
+// write it: parvoyi → парвойи, obroʻyi → обрўйи.
+const LATIN_STEMS_IN_E = [
+  'mavqe', // мавқе
+  'mavze', // мавзе
+  'tobe', // тобе
+  'tole', // толе
+].join('|');
+
 export const LATIN1995_TO_CYRILLIC: Definition = {
   letters: [
     ['a', 'а'],
@@ -69,6 +94,7 @@ export const LATIN1995_TO_CYRILLIC: Definition = {
     [/(?<=s)ʼ(?=h)/, ''], // sʼh is с + ҳ, not ш
     [/gʼg(?=[au])/, 'ққ'], // togʻga → тоққа
     [new RegExp(`(?<=^(?:${LATIN_STEMS_IN_G}))gg(?=[au])`), 'кк'], // teggan → теккан
+    [new RegExp(`(?<=^(?:${LATIN_STEMS_IN_E}))y(?=i)`), ''], // mavqeyi → мавқеи
   ],
   textRules: [
     [LATIN_DATE, ' '], // 25-mart → 25 март
@@ -129,6 +155,10 @@ export const CYRILLIC_TO_LATIN1995: Definition = {
     [/(?<=^а)ц(?=[еи])/, 's'], // ацетон → aseton: а is a syllable of its own
     [new RegExp(`(?<=[${VOWELS}aeiou])ц`), 'ts'], // Latin vowels too: some tests mix scripts
     [/(?<=с)ҳ/, `${APOSTROPHE}h`], // сҳ → sʼh, not sh
+    [
+      new RegExp(`(?<=е|^(?:${CYRILLIC_STEMS_IN_O}))и${POSSESSIVE_ENDING}`),
+      'yi',
+    ], // мавқеи → mavqeyi, парвои → parvoyi
     [new RegExp(`(?<=^(?:${VERBS_IN_G}))кк${VERB_ENDING}`), 'gg'], // теккан → teggan
     [
       new RegExp(`(?<=^(?:${VERBS_IN_GH}))ққ${VERB_ENDING}`),
