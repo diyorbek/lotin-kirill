@@ -117,3 +117,19 @@ describe('ъ before ё, ю, я', () => {
     );
   });
 });
+
+describe('ъ and ь in the list', () => {
+  test.each`
+    cyrillic          | latin
+    ${'фотообъектив'} | ${'fotoobyektiv'}
+    ${'марсельеза'}   | ${'marselyeza'}
+    ${'митральеза'}   | ${'mitralyeza'}
+    ${'фельетончи'}   | ${'felyetonchi'}
+    ${'фаъулун'}      | ${'faʼulun'}
+    ${'фаулун'}       | ${'faulun'}
+    ${'феълли'}       | ${'feʼlli'}
+  `('$cyrillic ⇄ $latin', ({ cyrillic, latin }) => {
+    expect(convert(withList, cyrillic, 'cyrillic', 'latin1995')).toBe(latin);
+    expect(convert(withList, latin, 'latin1995', 'cyrillic')).toBe(cyrillic);
+  });
+});
