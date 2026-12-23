@@ -123,6 +123,8 @@ export const CYRILLIC_TO_LATIN1995: Definition = {
     [/(?<=[ўғ])ъ|ъ(?=е)/, ''], // ўъ → o‘, ъе → ye
     [new RegExp(`(?<![${VOWELS}])ъ(?=[ёюя])`), ''], // съёмка → syomka, but маъюс → maʼyus
     [/(?<=ь)о/, 'yo'],
+    [new RegExp(`(?<=[${VOWELS}aeiou])ц$`), 's'], // абзац → abzas: ts only inside a word
+    [/(?<=^а)ц(?=[еи])/, 's'], // ацетон → aseton: а is a syllable of its own
     [new RegExp(`(?<=[${VOWELS}aeiou])ц`), 'ts'], // Latin vowels too: some tests mix scripts
     [/(?<=с)ҳ/, `${APOSTROPHE}h`], // сҳ → sʼh, not sh
     [new RegExp(`(?<=^(?:${VERBS_IN_G}))кк${VERB_ENDING}`), 'gg'], // теккан → teggan
