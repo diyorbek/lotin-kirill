@@ -1,5 +1,5 @@
 import type { Definition } from '../engine';
-import { isURL, ROMAN_NUMBER } from '../skip';
+import { findLinks, ROMAN_NUMBER } from '../skip';
 import { CYRILLIC_DATE, LATIN_DATE } from './dates';
 import { APOSTROPHE, TURNED_COMMA, unifyApostrophes } from './latin1995';
 import { CYRILLIC_LINKING, LATIN_LINKING } from './linking';
@@ -74,7 +74,8 @@ export const LATIN1995_TO_CYRILLIC: Definition = {
     [LATIN_LINKING, ''], // sen-u men → сену мен
   ],
   normalize: unifyApostrophes,
-  skip: [ROMAN_NUMBER, isURL],
+  skip: [ROMAN_NUMBER],
+  skipParts: findLinks,
 };
 
 export const CYRILLIC_TO_LATIN1995: Definition = {
@@ -139,5 +140,6 @@ export const CYRILLIC_TO_LATIN1995: Definition = {
     [CYRILLIC_DATE, '-'], // 25 март → 25-mart
     ...CYRILLIC_LINKING, // сену мен → sen-u men
   ],
-  skip: [ROMAN_NUMBER, isURL],
+  skip: [ROMAN_NUMBER],
+  skipParts: findLinks,
 };

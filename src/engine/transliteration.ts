@@ -4,6 +4,7 @@ import { Output } from './output';
 import type { Definition, Exceptions, Path, Rule } from './types';
 
 const DEFAULT_WORD = /[\p{L}\p{M}ʻʼ’'`‘´]+/u;
+const NO_PARTS: ReadonlyArray<[start: number, end: number]> = [];
 
 export class Transliteration {
   private normalize: (word: string) => string;
@@ -12,6 +13,7 @@ export class Transliteration {
   private rules: Rule[];
   private textRules: Array<[RegExp, string]>;
   private skip: Array<(token: string) => boolean>;
+  private skipParts: NonNullable<Definition['skipParts']>;
   private word: RegExp;
   private isWord: RegExp;
   private wordExceptions = new Lexicon();
@@ -50,6 +52,7 @@ export class Transliteration {
 
       return (token) => re.test(token);
     });
+    this.skipParts = definition.skipParts ?? (() => NO_PARTS);
     this.word = new RegExp(word.source, flags(word, 'g'));
     this.isWord = new RegExp(`^(?:${word.source})$`, flags(word));
     this.addExceptions(definition);
@@ -153,13 +156,30 @@ export class Transliteration {
       return;
     }
 
-    const prepared = this.prepare(token);
+    let from = 0;
+
+    for (const [partStart, partEnd] of this.skipParts(token)) {
+      this.transliteratePiece(
+        output,
+        token.slice(from, partStart),
+        start + from,
+      );
+      output.keep(start + partEnd);
+      from = partEnd;
+    }
+
+    this.transliteratePiece(output, token.slice(from), start + from);
+  }
+
+  /** Writes a token, or a piece of one around the parts it skips. */
+  private transliteratePiece(output: Output, piece: string, start: number) {
+    const prepared = this.prepare(piece);
     const found = this.tokenExceptions.find(prepared);
     let from = 0;
 
     if (found) {
       const [entry, length] = found;
-      const source = token.slice(0, length);
+      const source = piece.slice(0, length);
 
       this.writeException(
         output,
@@ -170,7 +190,7 @@ export class Transliteration {
       from = length;
     }
 
-    this.transliterateWords(output, token.slice(from), start + from);
+    this.transliterateWords(output, piece.slice(from), start + from);
   }
 
   private transliterateWords(output: Output, text: string, start: number) {

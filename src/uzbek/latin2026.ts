@@ -1,5 +1,5 @@
 import type { Definition } from '../engine';
-import { isURL, ROMAN_NUMBER } from '../skip';
+import { findLinks, ROMAN_NUMBER } from '../skip';
 import { APOSTROPHE, TURNED_COMMA, unifyApostrophes } from './latin1995';
 
 // The 2026 alphabet replaces sh, ch, oʻ, gʻ with ş, ç, ö, ğ
@@ -12,7 +12,8 @@ export const LATIN1995_TO_LATIN2026: Definition = {
   ],
   rules: [[/(?<=s)ʼ(?=h)/, '']], // with ş, s + h no longer needs an apostrophe
   normalize: unifyApostrophes,
-  skip: [ROMAN_NUMBER, isURL],
+  skip: [ROMAN_NUMBER],
+  skipParts: findLinks,
 };
 
 export const LATIN2026_TO_LATIN1995: Definition = {
@@ -23,5 +24,6 @@ export const LATIN2026_TO_LATIN1995: Definition = {
     ['ğ', `g${TURNED_COMMA}`],
   ],
   rules: [[/(?<=s)h/, `${APOSTROPHE}h`]], // s + h must not read as sh
-  skip: [ROMAN_NUMBER, isURL],
+  skip: [ROMAN_NUMBER],
+  skipParts: findLinks,
 };
