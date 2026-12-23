@@ -77,6 +77,31 @@ describe('Linking -u, -yu', () => {
     },
   );
 
+  test.each`
+    cyrillic                | latin
+    ${'Тимбукту шаҳри'}     | ${'Timbuktu shahri'}
+    ${'«Тимбукту шаҳри»'}   | ${'«Timbuktu shahri»'}
+    ${'Мали, Тимбукту ва'}  | ${'Mali, Timbuktu va'}
+    ${'Тимбукту, туну кун'} | ${'Timbuktu, tun-u kun'}
+    ${'Октябру ноябр'}      | ${'Oktabr-u noyabr'}
+  `(
+    'an exception that covers the у wins: $cyrillic → $latin',
+    ({ cyrillic, latin }) => {
+      const transliterator = createTransliterator({
+        exceptions: [
+          { cyrillic: 'Тимбукту', latin1995: 'Timbuktu' },
+          { cyrillic: 'октябр', latin1995: 'oktabr' },
+        ],
+      });
+
+      for (const from of ['cyrillic', 'auto'] as const) {
+        expect(
+          transliterator.transliterate(cyrillic, { from, to: 'latin1995' }),
+        ).toBe(latin);
+      }
+    },
+  );
+
   test('a Russian sentence is left alone, the ones around it are not', () => {
     expect(t.toLatin('Сену мен. Потому что вы здесь. Туну кун')).toBe(
       'Sen-u men. Potomu chto vы zdes. Tun-u kun',
