@@ -114,6 +114,8 @@ transliterator.transliterate('litsey', { from: 'latin1995', to: 'cyrillic' }); /
 
 UNPKG bilan `<script src="https://unpkg.com/lotin-kirill/dist/exceptions.umd.js"></script>` ni qoʻshing va `lotinKirill.exceptions` dan foydalaning.
 
+Roʻyxatda izofali birikmalarning birinchi soʻzlari ham bor. Lotin yozuvida unli bilan tugagan soʻzga izofa `-yi` shaklida qoʻshiladi: `нуқтаи назар` → `nuqtayi nazar`, `дуои бад` → `duoyi bad`.
+
 Oʻz soʻzlaringiz ham xuddi shunday qoʻshiladi, roʻyxat bilan yoki usiz. Har bir soʻz kamida ikki alifbodagi yozilishi bilan beriladi:
 
 ```js

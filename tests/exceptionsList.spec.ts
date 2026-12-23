@@ -9,15 +9,20 @@ const toLatin = (text: string) =>
 
 describe('The list of exceptions', () => {
   test('every word, both ways', () => {
-    // A Cyrillic word with two Latin spellings goes back to the first one
+    // A word with two spellings in one alphabet goes to the first one
     const latinOf = new Map<string, string>();
+    const cyrillicOf = new Map<string, string>();
 
     for (const { latin1995, cyrillic } of exceptions) {
       if (!latinOf.has(cyrillic)) {
         latinOf.set(cyrillic, latin1995);
       }
 
-      expect(toCyrillic(latin1995)).toBe(cyrillic);
+      if (!cyrillicOf.has(latin1995)) {
+        cyrillicOf.set(latin1995, cyrillic);
+      }
+
+      expect(toCyrillic(latin1995)).toBe(cyrillicOf.get(latin1995));
       expect(toLatin(cyrillic)).toBe(latinOf.get(cyrillic));
     }
   });
