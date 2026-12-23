@@ -5,6 +5,22 @@ import { APOSTROPHE, TURNED_COMMA, unifyApostrophes } from './latin1995';
 
 const VOWELS = 'аоэеиуўёюя';
 
+// A stem in g or gʻ before an ending in g: Cyrillic writes what is heard, Latin
+// the letters (тег + ган: теккан, teggan; тоғ + га: тоққа, togʻga). Latin gʻg is
+// always such a meeting; gg is also a loanword's (pedagogga), so it needs a list.
+const LATIN_STEMS_IN_G = 'te|tu|e|bar'; // teg-, tug-, eg-, barg
+
+// Cyrillic кк and ққ also come from stems in k and q (эккан, ekkan), so only
+// stems that read as no other word, here without their last letter, go back
+// to g and gʻ. Verbs take -ган, -гач, -гунча…; nouns end in -га or -гача, so
+// боққа is bogʻga, but боққан (from boq-) stays boqqan and чўққаймоқ choʻqqaymoq.
+const VERBS_IN_G = 'те|ту'; // teg-, tug-
+const VERBS_IN_GH = 'ту|бў'; // tugʻ-, boʻgʻ-
+const NOUNS_IN_G = 'бар'; // barg
+const NOUNS_IN_GH = 'бо|бу|до|димо|мабла|то|уру|чо|чў|ёру'; // bogʻ, bugʻ, dogʻ, dimogʻ, mablagʻ, togʻ, urugʻ, chogʻ, choʻgʻ, yorugʻ
+const VERB_ENDING = '(?=ан|ач(?!а)|у)';
+const NOUN_ENDING = '(?=а(?:ча)?(?:ми|чи|ку|ю)?$)';
+
 export const LATIN1995_TO_CYRILLIC: Definition = {
   letters: [
     ['a', 'а'],
@@ -49,6 +65,8 @@ export const LATIN1995_TO_CYRILLIC: Definition = {
     [/(?<=[aiouʼ])e/, 'э'], // poeziya → поэзия, beʼetibor → беъэтибор; ee is a letter pair
     [/ts(?=i(on|ya))/, 'ц'], // motivatsiya → мотивация
     [/(?<=s)ʼ(?=h)/, ''], // sʼh is с + ҳ, not ш
+    [/gʼg(?=[au])/, 'ққ'], // togʻga → тоққа
+    [new RegExp(`(?<=^(?:${LATIN_STEMS_IN_G}))gg(?=[au])`), 'кк'], // teggan → теккан
   ],
   textRules: [[LATIN_DATE, ' ']], // 25-mart → 25 март
   normalize: unifyApostrophes,
@@ -101,6 +119,16 @@ export const CYRILLIC_TO_LATIN1995: Definition = {
     [/(?<=ь)о/, 'yo'],
     [new RegExp(`(?<=[${VOWELS}aeiou])ц`), 'ts'], // Latin vowels too: some tests mix scripts
     [/(?<=с)ҳ/, `${APOSTROPHE}h`], // сҳ → sʼh, not sh
+    [new RegExp(`(?<=^(?:${VERBS_IN_G}))кк${VERB_ENDING}`), 'gg'], // теккан → teggan
+    [
+      new RegExp(`(?<=^(?:${VERBS_IN_GH}))ққ${VERB_ENDING}`),
+      `g${TURNED_COMMA}g`,
+    ], // туққан → tugʻgan
+    [new RegExp(`(?<=^(?:${NOUNS_IN_G}))кк${NOUN_ENDING}`), 'gg'], // баркка → bargga
+    [
+      new RegExp(`(?<=^(?:${NOUNS_IN_GH}))ққ${NOUN_ENDING}`),
+      `g${TURNED_COMMA}g`,
+    ], // тоққа → togʻga
   ],
   textRules: [[CYRILLIC_DATE, '-']], // 25 март → 25-mart
   skip: [ROMAN_NUMBER, isURL],
