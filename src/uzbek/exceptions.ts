@@ -1088,8 +1088,54 @@ const NATIVE: [string, string][] = [
   ['sirko', 'сирко'], // sirk
 ];
 
+// The first word of an izofa phrase. Latin writes the izofa -yi after a vowel
+// (rule 65 of the 1995 rules), Cyrillic writes -и after а: нуқтаи назар →
+// nuqtayi nazar. Only listed words: манбаи is a possessive, manbai.
+const IZOFA: [string, string][] = [
+  ['bahonayi', 'баҳонаи'], // баҳонаи сабаб
+  ['dafʼayi', 'дафъаи'], // дафъаи аввал
+  ['happayi', 'ҳаппаи'], // ҳаппаи ҳалол
+  ['hujrayi', 'ҳужраи'], // ҳужраи хос
+  ['idorayi', 'идораи'], // идораи мустақила
+  ['jumlayi', 'жумлаи'], // жумлаи жаҳон
+  ['kalimayi', 'калимаи'], // калимаи шаҳодат
+  ['kaminayi', 'каминаи'], // каминаи камтарин
+  ['madinayi', 'мадинаи'], // Мадинаи мунаввара
+  ['makkayi', 'маккаи'], // Маккаи мукаррама
+  ['murosayi', 'муросаи'], // муросаи мадора
+  ['nolayi', 'нолаи'], // нолаи фиғон
+  ['nuqtayi', 'нуқтаи'], // нуқтаи назар
+  ['oynayi', 'ойнаи'], // ойнаи жаҳон
+  ['quvvayi', 'қувваи'], // қувваи ҳофиза
+  ['sadaqayi', 'садақаи'], // садақаи жория
+  ['sahobayi', 'саҳобаи'], // саҳобаи киром
+  ['shoyistayi', 'шойистаи'], // шойистаи жаннат
+  ['silayi', 'силаи'], // силаи раҳм
+  ['tarjimayi', 'таржимаи'], // таржимаи ҳол
+];
+
+// After о Cyrillic mostly writes the izofa -йи, as Latin does, but also -и. Each
+// word is listed twice: дуойи and дуои both give duoyi, and duoyi gives дуойи,
+// the first spelling.
+const IZOFA_AFTER_O: [string, string][] = [
+  ['adoyi', 'адойи'], // адойи тамом
+  ['adoyi', 'адои'],
+  ['aʼzoyi', 'аъзойи'], // аъзойи бадан
+  ['aʼzoyi', 'аъзои'],
+  ['buxoroyi', 'бухоройи'], // Бухоройи шариф
+  ['buxoroyi', 'бухорои'],
+  ['duoyi', 'дуойи'], // дуойи бад
+  ['duoyi', 'дуои'],
+  ['rasvoyi', 'расвойи'], // расвойи жаҳон
+  ['rasvoyi', 'расвои'],
+  ['sahroyi', 'саҳройи'], // Саҳройи Кабир
+  ['sahroyi', 'саҳрои'],
+  ['ulamoyi', 'уламойи'], // уламойи росихин
+  ['ulamoyi', 'уламои'],
+];
+
 /** A list of words that don't follow the rules: createTransliterator({ exceptions }) */
-export const exceptions = [...WORDS, ...NATIVE].map(
+export const exceptions = [...WORDS, ...NATIVE, ...IZOFA, ...IZOFA_AFTER_O].map(
   ([latin1995, cyrillic]) => ({
     latin1995,
     cyrillic,

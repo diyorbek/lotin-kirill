@@ -114,6 +114,8 @@ transliterator.transliterate('litsey', { from: 'latin1995', to: 'cyrillic' }); /
 
 With UNPKG, add `<script src="https://unpkg.com/lotin-kirill/dist/exceptions.umd.js"></script>` and use `lotinKirill.exceptions`.
 
+The list also has the first words of izofa phrases. In Latin the izofa after a vowel is `-yi`: `нуқтаи назар` → `nuqtayi nazar`, `дуои бад` → `duoyi bad`.
+
 Your own words work the same way, with or without the list. Each word gives its spelling in at least two alphabets:
 
 ```js
