@@ -72,5 +72,11 @@
   },
   "dependencies": {
     "anchorme": "^3.0.8"
+  },
+  "overrides": {
+    "external-editor": {
+      "tmp": "^0.2.7"
+    },
+    "ignore-walk": "^9.0.1"
   }
 }
