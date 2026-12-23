@@ -5,7 +5,8 @@
 
 const APOSTROPHES = "ʻʼ’'`‘´";
 
-// A word after one of these is the end of a link or a number: kun.uz/kundan kunga
+// A word after one of these is the end of a number, a username or a path:
+// 2-sinfdan sinfga, @kundan kunga. The engine itself leaves links alone.
 const LINK_CHARACTER = '[\\d_/.@#=&?%~+-]';
 
 interface PairWords {

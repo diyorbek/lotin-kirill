@@ -110,6 +110,12 @@ describe('Pairs with -dan', () => {
     );
   });
 
+  test('a number or a username ending in the first word', () => {
+    expect(toLatin('2-синфдан-синфга')).toBe('2-sinfdan-sinfga');
+    expect(toCyrillic('2-sinfdan sinfga')).toBe('2-синфдан синфга');
+    expect(toCyrillic('@kundan kunga')).toBe('@кундан кунга');
+  });
+
   test('every direction', () => {
     expect(
       transliterator.transliterate('тўғридан-тўғри, йилдан-йилга', {
