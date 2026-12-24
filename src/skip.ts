@@ -12,6 +12,7 @@ const URL_HINT = /[.:@/]/;
 
 const APOSTROPHE = /[ʻʼ’'`‘´]/; // the forms unifyApostrophes knows
 const WORD_CHARACTER = /[\p{L}\p{M}\p{N}]/u;
+const SCHEME = /(?:https?|s?ftps?):\/\/$/i; // right before a link found without it
 const TOP_LEVEL_DOMAIN = /\.(\p{L}+)$/u; // where a link ends with its domain
 
 const NO_LINKS: Array<[start: number, end: number]> = [];
@@ -21,6 +22,8 @@ const NO_LINKS: Array<[start: number, end: number]> = [];
  * the words around them can be transliterated: Sayt:fayll.uz → Сайт:fayll.uz.
  * An apostrophe next to a link stays with it: Kun.uz'da → Kun.uz'да. A token
  * with only punctuation around its links is one link: (fayll.uz), «fayll.uz».
+ * After a dot, a letter or a digit anchorme finds a link without its scheme, so
+ * that is added: 1.https://fayll.uz, matn.https://fayll.uz.
  */
 export function findLinks(token: string): Array<[start: number, end: number]> {
   if (!URL_HINT.test(token)) {
@@ -31,8 +34,13 @@ export function findLinks(token: string): Array<[start: number, end: number]> {
 
   for (const { start, end } of anchorme.list(token)) {
     if (!isInsideWord(token, start, end)) {
+      const scheme = SCHEME.exec(token.slice(0, start))?.[0] ?? '';
+      const linkStart = start - scheme.length;
+
       links.push([
-        APOSTROPHE.test(token.charAt(start - 1)) ? start - 1 : start,
+        APOSTROPHE.test(token.charAt(linkStart - 1))
+          ? linkStart - 1
+          : linkStart,
         APOSTROPHE.test(token.charAt(end)) ? end + 1 : end,
       ]);
     }

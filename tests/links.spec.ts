@@ -89,6 +89,35 @@ describe('Links', () => {
     },
   );
 
+  // After a dot, a letter or a digit anchorme finds the link without its scheme
+  test.each`
+    text                                 | from           | to             | expected
+    ${'1.https://kun.uz/news'}           | ${'latin1995'} | ${'cyrillic'}  | ${'1.https://kun.uz/news'}
+    ${'2.http://kun.uz/news'}            | ${'latin1995'} | ${'cyrillic'}  | ${'2.http://kun.uz/news'}
+    ${'1.ftp://kun.uz'}                  | ${'latin1995'} | ${'cyrillic'}  | ${'1.ftp://kun.uz'}
+    ${'1.sftp://kun.uz'}                 | ${'latin1995'} | ${'cyrillic'}  | ${'1.sftp://kun.uz'}
+    ${'1.HTTPS://KUN.UZ'}                | ${'latin1995'} | ${'cyrillic'}  | ${'1.HTTPS://KUN.UZ'}
+    ${'1.https://www.kun.uz'}            | ${'latin1995'} | ${'cyrillic'}  | ${'1.https://www.kun.uz'}
+    ${'1https://kun.uz'}                 | ${'latin1995'} | ${'cyrillic'}  | ${'1https://kun.uz'}
+    ${'matnhttps://kun.uz'}              | ${'latin1995'} | ${'cyrillic'}  | ${'матнhttps://kun.uz'}
+    ${'matn.https://kun.uz/news'}        | ${'latin1995'} | ${'cyrillic'}  | ${'матн.https://kun.uz/news'}
+    ${'matn.https://kun.uz/news'}        | ${'latin2026'} | ${'cyrillic'}  | ${'матн.https://kun.uz/news'}
+    ${'shahar.https://kun.uz/shahar'}    | ${'latin1995'} | ${'latin2026'} | ${'şahar.https://kun.uz/shahar'}
+    ${'матн.https://kun.uz/news'}        | ${'cyrillic'}  | ${'latin1995'} | ${'matn.https://kun.uz/news'}
+    ${"1.https://kun.uz'da"}             | ${'latin1995'} | ${'cyrillic'}  | ${"1.https://kun.uz'да"}
+    ${'1.https://kun.uz,2.ftp://bir.uz'} | ${'latin1995'} | ${'cyrillic'}  | ${'1.https://kun.uz,2.ftp://bir.uz'}
+    ${'1. https://kun.uz/news'}          | ${'latin1995'} | ${'cyrillic'}  | ${'1. https://kun.uz/news'}
+    ${'(https://kun.uz/news)'}           | ${'latin1995'} | ${'cyrillic'}  | ${'(https://kun.uz/news)'}
+    ${'1)https://kun.uz/news'}           | ${'latin1995'} | ${'cyrillic'}  | ${'1)https://kun.uz/news'}
+    ${'1.www.kun.uz'}                    | ${'latin1995'} | ${'cyrillic'}  | ${'1.www.kun.uz'}
+    ${'Manba:https://kun.uz/news'}       | ${'latin1995'} | ${'cyrillic'}  | ${'Манба:https://kun.uz/news'}
+  `(
+    'a link keeps its scheme: $text, $from → $to',
+    ({ text, from, to, expected }) => {
+      expect(transliterator.transliterate(text, { from, to })).toBe(expected);
+    },
+  );
+
   test('a link joined to a word, given in pieces', () => {
     expect(
       transliterator.transliterateParts(['Shahar:fayll.uz/sha', 'har'], {
