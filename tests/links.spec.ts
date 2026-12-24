@@ -47,6 +47,15 @@ describe('Links', () => {
     'fayll.uz',
     'info@fayll.uz',
     'fayll.uz,kun.uz',
+    'ssh://fayll.uz/shahar',
+    'git://fayll.uz/shahar',
+    'git+ssh://git@fayll.uz/shahar',
+    'ssh://git@fayll.uz:22/shahar',
+    'wss://fayll.uz/shahar',
+    'file://fayll.uz/shahar',
+    'mailto:info@fayll.uz',
+    'mailto:info@fayll.uz?subject=shahar',
+    'mailto:info@fayll.uz?cc=shahar@fayll.uz&subject=shahar',
   ])('%s stays as it is, also with punctuation around it', (link) => {
     const tokens = [
       link,
@@ -89,28 +98,35 @@ describe('Links', () => {
     },
   );
 
-  // After a dot, a letter or a digit anchorme finds the link without its scheme
+  // anchorme finds many of these links without their scheme
   test.each`
-    text                                 | from           | to             | expected
-    ${'1.https://kun.uz/news'}           | ${'latin1995'} | ${'cyrillic'}  | ${'1.https://kun.uz/news'}
-    ${'2.http://kun.uz/news'}            | ${'latin1995'} | ${'cyrillic'}  | ${'2.http://kun.uz/news'}
-    ${'1.ftp://kun.uz'}                  | ${'latin1995'} | ${'cyrillic'}  | ${'1.ftp://kun.uz'}
-    ${'1.sftp://kun.uz'}                 | ${'latin1995'} | ${'cyrillic'}  | ${'1.sftp://kun.uz'}
-    ${'1.HTTPS://KUN.UZ'}                | ${'latin1995'} | ${'cyrillic'}  | ${'1.HTTPS://KUN.UZ'}
-    ${'1.https://www.kun.uz'}            | ${'latin1995'} | ${'cyrillic'}  | ${'1.https://www.kun.uz'}
-    ${'1https://kun.uz'}                 | ${'latin1995'} | ${'cyrillic'}  | ${'1https://kun.uz'}
-    ${'matnhttps://kun.uz'}              | ${'latin1995'} | ${'cyrillic'}  | ${'матнhttps://kun.uz'}
-    ${'matn.https://kun.uz/news'}        | ${'latin1995'} | ${'cyrillic'}  | ${'матн.https://kun.uz/news'}
-    ${'matn.https://kun.uz/news'}        | ${'latin2026'} | ${'cyrillic'}  | ${'матн.https://kun.uz/news'}
-    ${'shahar.https://kun.uz/shahar'}    | ${'latin1995'} | ${'latin2026'} | ${'şahar.https://kun.uz/shahar'}
-    ${'матн.https://kun.uz/news'}        | ${'cyrillic'}  | ${'latin1995'} | ${'matn.https://kun.uz/news'}
-    ${"1.https://kun.uz'da"}             | ${'latin1995'} | ${'cyrillic'}  | ${"1.https://kun.uz'да"}
-    ${'1.https://kun.uz,2.ftp://bir.uz'} | ${'latin1995'} | ${'cyrillic'}  | ${'1.https://kun.uz,2.ftp://bir.uz'}
-    ${'1. https://kun.uz/news'}          | ${'latin1995'} | ${'cyrillic'}  | ${'1. https://kun.uz/news'}
-    ${'(https://kun.uz/news)'}           | ${'latin1995'} | ${'cyrillic'}  | ${'(https://kun.uz/news)'}
-    ${'1)https://kun.uz/news'}           | ${'latin1995'} | ${'cyrillic'}  | ${'1)https://kun.uz/news'}
-    ${'1.www.kun.uz'}                    | ${'latin1995'} | ${'cyrillic'}  | ${'1.www.kun.uz'}
-    ${'Manba:https://kun.uz/news'}       | ${'latin1995'} | ${'cyrillic'}  | ${'Манба:https://kun.uz/news'}
+    text                                       | from           | to             | expected
+    ${'1.https://kun.uz/news'}                 | ${'latin1995'} | ${'cyrillic'}  | ${'1.https://kun.uz/news'}
+    ${'2.http://kun.uz/news'}                  | ${'latin1995'} | ${'cyrillic'}  | ${'2.http://kun.uz/news'}
+    ${'1.ftp://kun.uz'}                        | ${'latin1995'} | ${'cyrillic'}  | ${'1.ftp://kun.uz'}
+    ${'1.sftp://kun.uz'}                       | ${'latin1995'} | ${'cyrillic'}  | ${'1.sftp://kun.uz'}
+    ${'1.HTTPS://KUN.UZ'}                      | ${'latin1995'} | ${'cyrillic'}  | ${'1.HTTPS://KUN.UZ'}
+    ${'1.https://www.kun.uz'}                  | ${'latin1995'} | ${'cyrillic'}  | ${'1.https://www.kun.uz'}
+    ${'1https://kun.uz'}                       | ${'latin1995'} | ${'cyrillic'}  | ${'1https://kun.uz'}
+    ${'matnhttps://kun.uz'}                    | ${'latin1995'} | ${'cyrillic'}  | ${'матнhttps://kun.uz'}
+    ${'matn.https://kun.uz/news'}              | ${'latin1995'} | ${'cyrillic'}  | ${'матн.https://kun.uz/news'}
+    ${'matn.https://kun.uz/news'}              | ${'latin2026'} | ${'cyrillic'}  | ${'матн.https://kun.uz/news'}
+    ${'shahar.https://kun.uz/shahar'}          | ${'latin1995'} | ${'latin2026'} | ${'şahar.https://kun.uz/shahar'}
+    ${'матн.https://kun.uz/news'}              | ${'cyrillic'}  | ${'latin1995'} | ${'matn.https://kun.uz/news'}
+    ${"1.https://kun.uz'da"}                   | ${'latin1995'} | ${'cyrillic'}  | ${"1.https://kun.uz'да"}
+    ${'1.https://kun.uz,2.ftp://bir.uz'}       | ${'latin1995'} | ${'cyrillic'}  | ${'1.https://kun.uz,2.ftp://bir.uz'}
+    ${'1. https://kun.uz/news'}                | ${'latin1995'} | ${'cyrillic'}  | ${'1. https://kun.uz/news'}
+    ${'(https://kun.uz/news)'}                 | ${'latin1995'} | ${'cyrillic'}  | ${'(https://kun.uz/news)'}
+    ${'1)https://kun.uz/news'}                 | ${'latin1995'} | ${'cyrillic'}  | ${'1)https://kun.uz/news'}
+    ${'1.www.kun.uz'}                          | ${'latin1995'} | ${'cyrillic'}  | ${'1.www.kun.uz'}
+    ${'Manba:https://kun.uz/news'}             | ${'latin1995'} | ${'cyrillic'}  | ${'Манба:https://kun.uz/news'}
+    ${'1.ssh://kun.uz'}                        | ${'latin1995'} | ${'cyrillic'}  | ${'1.ssh://kun.uz'}
+    ${'matn.wss://kun.uz/chat'}                | ${'latin1995'} | ${'cyrillic'}  | ${'матн.wss://kun.uz/chat'}
+    ${'1.mailto:info@kun.uz'}                  | ${'latin1995'} | ${'cyrillic'}  | ${'1.mailto:info@kun.uz'}
+    ${'matn.mailto:info@kun.uz'}               | ${'latin1995'} | ${'cyrillic'}  | ${'матн.mailto:info@kun.uz'}
+    ${'matn:mailto:info@kun.uz?subject=salom'} | ${'latin1995'} | ${'cyrillic'}  | ${'матн:mailto:info@kun.uz?subject=salom'}
+    ${'Tel:+998901234567'}                     | ${'latin1995'} | ${'cyrillic'}  | ${'Тел:+998901234567'}
+    ${'info@kun.uz/shahar'}                    | ${'latin1995'} | ${'cyrillic'}  | ${'info@kun.uz/шаҳар'}
   `(
     'a link keeps its scheme: $text, $from → $to',
     ({ text, from, to, expected }) => {

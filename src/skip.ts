@@ -12,7 +12,17 @@ const URL_HINT = /[.:@/]/;
 
 const APOSTROPHE = /[ʻʼ’'`‘´]/; // the forms unifyApostrophes knows
 const WORD_CHARACTER = /[\p{L}\p{M}\p{N}]/u;
-const SCHEME = /(?:https?|s?ftps?):\/\/$/i; // right before a link found without it
+
+// A scheme right before a link that is found without it. The common ones come
+// first, to tell them from a word joined to them: matnhttps://fayll.uz
+const COMMON_SCHEME = /(?:(?:https?|s?ftps?):\/\/|mailto:)$/i;
+const ANY_SCHEME = /[a-z][a-z\d+-]{0,30}:\/\/$/i; // ssh://, git+ssh://
+
+// What follows the address in mailto:info@fayll.uz?subject=salom and
+// ssh://git@fayll.uz:22/shahar, without the punctuation after it
+const ADDRESS_REST =
+  /^(?::\d+)?[/?#][^\s"“”«»<>]*[^\s"“”«»<>.,;:!?)\]}ʻʼ’'`‘´]/;
+
 const TOP_LEVEL_DOMAIN = /\.(\p{L}+)$/u; // where a link ends with its domain
 
 const NO_LINKS: Array<[start: number, end: number]> = [];
@@ -22,8 +32,8 @@ const NO_LINKS: Array<[start: number, end: number]> = [];
  * the words around them can be transliterated: Sayt:fayll.uz → Сайт:fayll.uz.
  * An apostrophe next to a link stays with it: Kun.uz'da → Kun.uz'да. A token
  * with only punctuation around its links is one link: (fayll.uz), «fayll.uz».
- * After a dot, a letter or a digit anchorme finds a link without its scheme, so
- * that is added: 1.https://fayll.uz, matn.https://fayll.uz.
+ * anchorme finds some links without their scheme, so that is added:
+ * 1.https://fayll.uz, matn.https://fayll.uz, ssh://fayll.uz.
  */
 export function findLinks(token: string): Array<[start: number, end: number]> {
   if (!URL_HINT.test(token)) {
@@ -32,18 +42,22 @@ export function findLinks(token: string): Array<[start: number, end: number]> {
 
   const links: Array<[start: number, end: number]> = [];
 
-  for (const { start, end } of anchorme.list(token)) {
-    if (!isInsideWord(token, start, end)) {
-      const scheme = SCHEME.exec(token.slice(0, start))?.[0] ?? '';
-      const linkStart = start - scheme.length;
+  let linksEnd = 0;
 
-      links.push([
-        APOSTROPHE.test(token.charAt(linkStart - 1))
-          ? linkStart - 1
-          : linkStart,
-        APOSTROPHE.test(token.charAt(end)) ? end + 1 : end,
-      ]);
+  for (const { start, end, isEmail } of anchorme.list(token)) {
+    // An address in the rest of another one: mailto:info@fayll.uz?cc=bir@fayll.uz
+    if (start < linksEnd || isInsideWord(token, start, end)) {
+      continue;
     }
+
+    const linkStart = findSchemeStart(token, start);
+    const linkEnd = isEmail ? findAddressEnd(token, linkStart, end) : end;
+
+    linksEnd = APOSTROPHE.test(token.charAt(linkEnd)) ? linkEnd + 1 : linkEnd;
+    links.push([
+      APOSTROPHE.test(token.charAt(linkStart - 1)) ? linkStart - 1 : linkStart,
+      linksEnd,
+    ]);
   }
 
   if (links.length && !hasWordsAround(token, links)) {
@@ -51,6 +65,28 @@ export function findLinks(token: string): Array<[start: number, end: number]> {
   }
 
   return links;
+}
+
+/** Where the scheme right before a link starts, or the link if it has none. */
+function findSchemeStart(token: string, start: number): number {
+  const before = token.slice(0, start);
+  const scheme = COMMON_SCHEME.exec(before) ?? ANY_SCHEME.exec(before);
+
+  return scheme ? scheme.index : start;
+}
+
+/**
+ * Where a link with an email address ends. anchorme stops at the address, but
+ * after a scheme the link can go on: mailto:info@fayll.uz?subject=salom.
+ */
+function findAddressEnd(token: string, start: number, end: number): number {
+  if (!token.slice(start, end).includes(':')) {
+    return end; // no scheme
+  }
+
+  const rest = ADDRESS_REST.exec(token.slice(end))?.[0] ?? '';
+
+  return end + rest.length;
 }
 
 /**
