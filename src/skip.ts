@@ -14,16 +14,11 @@ const APOSTROPHE = /[ʻʼ’'`‘´]/; // the forms unifyApostrophes knows
 const WORD_CHARACTER = /[\p{L}\p{M}\p{N}]/u;
 const TOP_LEVEL_DOMAIN = /\.(\p{L}+)$/u; // where a link ends with its domain
 
-// Where a link with a scheme starts: https://, ssh://, mailto:. One after / or =
-// is in the address of another link: https://t.me/share?url=https://fayll.uz
-const SCHEME = /(?<![/=a-z+-])(?:mailto:|[a-z][a-z\d+-]{0,30}:\/\/)/gi;
+// Where a link with a scheme starts, up to its domain: https://, mailto:info@.
+// Any name before :// is taken as it is written, also a word joined to a scheme
+// by mistake (matnhttps://), as correcting typos is not the library's job.
+const SCHEME = /(?:[a-z][a-z\d+-]{0,30}:\/\/|mailto:)(?:[^\s/?#@]+@)?/gi;
 const KNOWN_SCHEME = 'http://'; // anchorme knows only a few
-
-interface FoundLink {
-  start: number;
-  end: number;
-  hasScheme: boolean;
-}
 
 const NO_LINKS: Array<[start: number, end: number]> = [];
 
@@ -40,15 +35,11 @@ export function findLinks(token: string): Array<[start: number, end: number]> {
 
   const links: Array<[start: number, end: number]> = [];
 
-  for (const link of listLinks(token)) {
-    const { start, end } = link;
-
-    if (!isInsideWord(token, link)) {
-      links.push([
-        APOSTROPHE.test(token.charAt(start - 1)) ? start - 1 : start,
-        APOSTROPHE.test(token.charAt(end)) ? end + 1 : end,
-      ]);
-    }
+  for (const [start, end] of listLinks(token)) {
+    links.push([
+      APOSTROPHE.test(token.charAt(start - 1)) ? start - 1 : start,
+      APOSTROPHE.test(token.charAt(end)) ? end + 1 : end,
+    ]);
   }
 
   if (links.length && !hasWordsAround(token, links)) {
@@ -63,29 +54,28 @@ export function findLinks(token: string): Array<[start: number, end: number]> {
  * scheme, as it reads 1.https as a domain first. So the token is cut before each
  * scheme, and anchorme gets every part with a scheme that it knows.
  */
-function listLinks(token: string): FoundLink[] {
+function listLinks(token: string): Array<[start: number, end: number]> {
   const schemes = [...token.matchAll(SCHEME)];
-  const links: FoundLink[] = anchorme
-    .list(token.slice(0, schemes[0]?.index))
-    .map(({ start, end }) => ({ start, end, hasScheme: false }));
+  const links = listLinksInPart(token.slice(0, schemes[0]?.index));
 
   schemes.forEach(({ 0: scheme, index }, i) => {
-    const addressStart = index + scheme.length;
-    const address = token.slice(addressStart, schemes[i + 1]?.index);
-    const shift = addressStart - KNOWN_SCHEME.length;
+    const domainStart = index + scheme.length;
+    const rest = token.slice(domainStart, schemes[i + 1]?.index);
+    const shift = domainStart - KNOWN_SCHEME.length;
 
-    for (const { start, end } of anchorme.list(KNOWN_SCHEME + address)) {
-      const hasScheme = start === 0;
-
-      links.push({
-        start: hasScheme ? index : start + shift,
-        end: end + shift,
-        hasScheme,
-      });
+    for (const [start, end] of listLinksInPart(KNOWN_SCHEME + rest)) {
+      links.push([start === 0 ? index : start + shift, end + shift]);
     }
   });
 
   return links;
+}
+
+function listLinksInPart(part: string): Array<[start: number, end: number]> {
+  return anchorme
+    .list(part)
+    .filter(({ start, end }) => !isInsideWord(part, start, end))
+    .map(({ start, end }) => [start, end]);
 }
 
 /**
@@ -95,15 +85,12 @@ function listLinks(token: string): FoundLink[] {
  * capitals starts a word (A.Moʻminjon, A.Ma'ruf), and so do o and g before
  * ʻ or ‘, which spell oʻ and gʻ (ishladi.toʻgʻri).
  */
-function isInsideWord(
-  token: string,
-  { start, end, hasScheme }: FoundLink,
-): boolean {
+function isInsideWord(token: string, start: number, end: number): boolean {
   const before = APOSTROPHE.test(token.charAt(start - 1))
     ? start - 2
     : start - 1;
 
-  if (!hasScheme && WORD_CHARACTER.test(token.charAt(before))) {
+  if (WORD_CHARACTER.test(token.charAt(before))) {
     return true; // Oʻzbekiston.uz: anchorme finds zbekiston.uz
   }
 

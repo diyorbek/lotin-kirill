@@ -54,10 +54,12 @@ describe('Links', () => {
     'wss://fayll.uz/shahar',
     'file://fayll.uz/shahar',
     'git+https://fayll.uz/shahar',
+    'https://ism:shahar@fayll.uz/shahar',
     'postgres://ism:shahar@fayll.uz/shahar',
     'tg://resolve?domain=shahar',
     'https://web.archive.org/web/https://fayll.uz/shahar',
     'https://t.me/share?url=https://fayll.uz/shahar&text=shahar',
+    'https://fayll.uz/#sftp://fayll.uz/shahar',
     'mailto:info@fayll.uz',
     'mailto:info@fayll.uz?subject=shahar',
     'mailto:info@fayll.uz?cc=shahar@fayll.uz&subject=shahar',
@@ -134,6 +136,12 @@ describe('Links', () => {
     ${'1.https://ism:shahar@kun.uz/shahar'}    | ${'latin1995'} | ${'cyrillic'}  | ${'1.https://ism:shahar@kun.uz/shahar'}
     ${'matn.tg://resolve?domain=shahar'}       | ${'latin1995'} | ${'cyrillic'}  | ${'матн.tg://resolve?domain=shahar'}
     ${"ssh://kun.uz'da"}                       | ${'latin1995'} | ${'cyrillic'}  | ${"ssh://kun.uz'да"}
+    ${"matnhttps://kun.uz'da"}                 | ${'latin1995'} | ${'cyrillic'}  | ${"matnhttps://kun.uz'да"}
+    ${'Manba://kun.uz'}                        | ${'latin1995'} | ${'cyrillic'}  | ${'Manba://kun.uz'}
+    ${'matn://matn'}                           | ${'latin1995'} | ${'cyrillic'}  | ${'matn://matn'}
+    ${"mailto:info@kun.uz'da"}                 | ${'latin1995'} | ${'cyrillic'}  | ${"mailto:info@kun.uz'да"}
+    ${'mailto:info@kun.uz,matn'}               | ${'latin1995'} | ${'cyrillic'}  | ${'mailto:info@kun.uz,матн'}
+    ${"https://ism@kun.uz'da"}                 | ${'latin1995'} | ${'cyrillic'}  | ${"https://ism@kun.uz'да"}
     ${'Tel:+998901234567'}                     | ${'latin1995'} | ${'cyrillic'}  | ${'Тел:+998901234567'}
     ${'info@kun.uz/shahar'}                    | ${'latin1995'} | ${'cyrillic'}  | ${'info@kun.uz/шаҳар'}
   `(
