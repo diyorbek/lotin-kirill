@@ -53,6 +53,11 @@ describe('Links', () => {
     'ssh://git@fayll.uz:22/shahar',
     'wss://fayll.uz/shahar',
     'file://fayll.uz/shahar',
+    'git+https://fayll.uz/shahar',
+    'postgres://ism:shahar@fayll.uz/shahar',
+    'tg://resolve?domain=shahar',
+    'https://web.archive.org/web/https://fayll.uz/shahar',
+    'https://t.me/share?url=https://fayll.uz/shahar&text=shahar',
     'mailto:info@fayll.uz',
     'mailto:info@fayll.uz?subject=shahar',
     'mailto:info@fayll.uz?cc=shahar@fayll.uz&subject=shahar',
@@ -98,7 +103,7 @@ describe('Links', () => {
     },
   );
 
-  // anchorme finds many of these links without their scheme
+  // By itself, anchorme finds many of these links without their scheme
   test.each`
     text                                       | from           | to             | expected
     ${'1.https://kun.uz/news'}                 | ${'latin1995'} | ${'cyrillic'}  | ${'1.https://kun.uz/news'}
@@ -108,7 +113,7 @@ describe('Links', () => {
     ${'1.HTTPS://KUN.UZ'}                      | ${'latin1995'} | ${'cyrillic'}  | ${'1.HTTPS://KUN.UZ'}
     ${'1.https://www.kun.uz'}                  | ${'latin1995'} | ${'cyrillic'}  | ${'1.https://www.kun.uz'}
     ${'1https://kun.uz'}                       | ${'latin1995'} | ${'cyrillic'}  | ${'1https://kun.uz'}
-    ${'matnhttps://kun.uz'}                    | ${'latin1995'} | ${'cyrillic'}  | ${'матнhttps://kun.uz'}
+    ${'matnhttps://kun.uz'}                    | ${'latin1995'} | ${'cyrillic'}  | ${'matnhttps://kun.uz'}
     ${'matn.https://kun.uz/news'}              | ${'latin1995'} | ${'cyrillic'}  | ${'матн.https://kun.uz/news'}
     ${'matn.https://kun.uz/news'}              | ${'latin2026'} | ${'cyrillic'}  | ${'матн.https://kun.uz/news'}
     ${'shahar.https://kun.uz/shahar'}          | ${'latin1995'} | ${'latin2026'} | ${'şahar.https://kun.uz/shahar'}
@@ -125,6 +130,10 @@ describe('Links', () => {
     ${'1.mailto:info@kun.uz'}                  | ${'latin1995'} | ${'cyrillic'}  | ${'1.mailto:info@kun.uz'}
     ${'matn.mailto:info@kun.uz'}               | ${'latin1995'} | ${'cyrillic'}  | ${'матн.mailto:info@kun.uz'}
     ${'matn:mailto:info@kun.uz?subject=salom'} | ${'latin1995'} | ${'cyrillic'}  | ${'матн:mailto:info@kun.uz?subject=salom'}
+    ${'kun.uz.https://daryo.uz'}               | ${'latin1995'} | ${'cyrillic'}  | ${'kun.uz.https://daryo.uz'}
+    ${'1.https://ism:shahar@kun.uz/shahar'}    | ${'latin1995'} | ${'cyrillic'}  | ${'1.https://ism:shahar@kun.uz/shahar'}
+    ${'matn.tg://resolve?domain=shahar'}       | ${'latin1995'} | ${'cyrillic'}  | ${'матн.tg://resolve?domain=shahar'}
+    ${"ssh://kun.uz'da"}                       | ${'latin1995'} | ${'cyrillic'}  | ${"ssh://kun.uz'да"}
     ${'Tel:+998901234567'}                     | ${'latin1995'} | ${'cyrillic'}  | ${'Тел:+998901234567'}
     ${'info@kun.uz/shahar'}                    | ${'latin1995'} | ${'cyrillic'}  | ${'info@kun.uz/шаҳар'}
   `(

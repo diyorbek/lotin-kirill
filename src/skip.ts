@@ -12,18 +12,18 @@ const URL_HINT = /[.:@/]/;
 
 const APOSTROPHE = /[ʻʼ’'`‘´]/; // the forms unifyApostrophes knows
 const WORD_CHARACTER = /[\p{L}\p{M}\p{N}]/u;
-
-// A scheme right before a link that is found without it. The common ones come
-// first, to tell them from a word joined to them: matnhttps://fayll.uz
-const COMMON_SCHEME = /(?:(?:https?|s?ftps?):\/\/|mailto:)$/i;
-const ANY_SCHEME = /[a-z][a-z\d+-]{0,30}:\/\/$/i; // ssh://, git+ssh://
-
-// What follows the address in mailto:info@fayll.uz?subject=salom and
-// ssh://git@fayll.uz:22/shahar, without the punctuation after it
-const ADDRESS_REST =
-  /^(?::\d+)?[/?#][^\s"“”«»<>]*[^\s"“”«»<>.,;:!?)\]}ʻʼ’'`‘´]/;
-
 const TOP_LEVEL_DOMAIN = /\.(\p{L}+)$/u; // where a link ends with its domain
+
+// Where a link with a scheme starts: https://, ssh://, mailto:. One after / or =
+// is in the address of another link: https://t.me/share?url=https://fayll.uz
+const SCHEME = /(?<![/=a-z+-])(?:mailto:|[a-z][a-z\d+-]{0,30}:\/\/)/gi;
+const KNOWN_SCHEME = 'http://'; // anchorme knows only a few
+
+interface FoundLink {
+  start: number;
+  end: number;
+  hasScheme: boolean;
+}
 
 const NO_LINKS: Array<[start: number, end: number]> = [];
 
@@ -32,8 +32,6 @@ const NO_LINKS: Array<[start: number, end: number]> = [];
  * the words around them can be transliterated: Sayt:fayll.uz → Сайт:fayll.uz.
  * An apostrophe next to a link stays with it: Kun.uz'da → Kun.uz'да. A token
  * with only punctuation around its links is one link: (fayll.uz), «fayll.uz».
- * anchorme finds some links without their scheme, so that is added:
- * 1.https://fayll.uz, matn.https://fayll.uz, ssh://fayll.uz.
  */
 export function findLinks(token: string): Array<[start: number, end: number]> {
   if (!URL_HINT.test(token)) {
@@ -42,22 +40,15 @@ export function findLinks(token: string): Array<[start: number, end: number]> {
 
   const links: Array<[start: number, end: number]> = [];
 
-  let linksEnd = 0;
+  for (const link of listLinks(token)) {
+    const { start, end } = link;
 
-  for (const { start, end, isEmail } of anchorme.list(token)) {
-    // An address in the rest of another one: mailto:info@fayll.uz?cc=bir@fayll.uz
-    if (start < linksEnd || isInsideWord(token, start, end)) {
-      continue;
+    if (!isInsideWord(token, link)) {
+      links.push([
+        APOSTROPHE.test(token.charAt(start - 1)) ? start - 1 : start,
+        APOSTROPHE.test(token.charAt(end)) ? end + 1 : end,
+      ]);
     }
-
-    const linkStart = findSchemeStart(token, start);
-    const linkEnd = isEmail ? findAddressEnd(token, linkStart, end) : end;
-
-    linksEnd = APOSTROPHE.test(token.charAt(linkEnd)) ? linkEnd + 1 : linkEnd;
-    links.push([
-      APOSTROPHE.test(token.charAt(linkStart - 1)) ? linkStart - 1 : linkStart,
-      linksEnd,
-    ]);
   }
 
   if (links.length && !hasWordsAround(token, links)) {
@@ -67,26 +58,34 @@ export function findLinks(token: string): Array<[start: number, end: number]> {
   return links;
 }
 
-/** Where the scheme right before a link starts, or the link if it has none. */
-function findSchemeStart(token: string, start: number): number {
-  const before = token.slice(0, start);
-  const scheme = COMMON_SCHEME.exec(before) ?? ANY_SCHEME.exec(before);
-
-  return scheme ? scheme.index : start;
-}
-
 /**
- * Where a link with an email address ends. anchorme stops at the address, but
- * after a scheme the link can go on: mailto:info@fayll.uz?subject=salom.
+ * The links anchorme finds in a token. In 1.https://fayll.uz it would miss the
+ * scheme, as it reads 1.https as a domain first. So the token is cut before each
+ * scheme, and anchorme gets every part with a scheme that it knows.
  */
-function findAddressEnd(token: string, start: number, end: number): number {
-  if (!token.slice(start, end).includes(':')) {
-    return end; // no scheme
-  }
+function listLinks(token: string): FoundLink[] {
+  const schemes = [...token.matchAll(SCHEME)];
+  const links: FoundLink[] = anchorme
+    .list(token.slice(0, schemes[0]?.index))
+    .map(({ start, end }) => ({ start, end, hasScheme: false }));
 
-  const rest = ADDRESS_REST.exec(token.slice(end))?.[0] ?? '';
+  schemes.forEach(({ 0: scheme, index }, i) => {
+    const addressStart = index + scheme.length;
+    const address = token.slice(addressStart, schemes[i + 1]?.index);
+    const shift = addressStart - KNOWN_SCHEME.length;
 
-  return end + rest.length;
+    for (const { start, end } of anchorme.list(KNOWN_SCHEME + address)) {
+      const hasScheme = start === 0;
+
+      links.push({
+        start: hasScheme ? index : start + shift,
+        end: end + shift,
+        hasScheme,
+      });
+    }
+  });
+
+  return links;
 }
 
 /**
@@ -96,12 +95,15 @@ function findAddressEnd(token: string, start: number, end: number): number {
  * capitals starts a word (A.Moʻminjon, A.Ma'ruf), and so do o and g before
  * ʻ or ‘, which spell oʻ and gʻ (ishladi.toʻgʻri).
  */
-function isInsideWord(token: string, start: number, end: number): boolean {
+function isInsideWord(
+  token: string,
+  { start, end, hasScheme }: FoundLink,
+): boolean {
   const before = APOSTROPHE.test(token.charAt(start - 1))
     ? start - 2
     : start - 1;
 
-  if (WORD_CHARACTER.test(token.charAt(before))) {
+  if (!hasScheme && WORD_CHARACTER.test(token.charAt(before))) {
     return true; // Oʻzbekiston.uz: anchorme finds zbekiston.uz
   }
 
