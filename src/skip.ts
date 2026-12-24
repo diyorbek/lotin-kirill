@@ -14,6 +14,12 @@ const APOSTROPHE = /[ʻʼ’'`‘´]/; // the forms unifyApostrophes knows
 const WORD_CHARACTER = /[\p{L}\p{M}\p{N}]/u;
 const TOP_LEVEL_DOMAIN = /\.(\p{L}+)$/u; // where a link ends with its domain
 
+// Where a link with a scheme starts, up to its domain: https://, mailto:info@.
+// Any name before :// is taken as it is written, also a word joined to a scheme
+// by mistake (matnhttps://), as correcting typos is not the library's job.
+const SCHEME = /(?:[a-z][a-z\d+-]{0,30}:\/\/|mailto:)(?:[^\s/?#@]+@)?/gi;
+const KNOWN_SCHEME = 'http://'; // anchorme knows only a few
+
 const NO_LINKS: Array<[start: number, end: number]> = [];
 
 /**
@@ -29,13 +35,11 @@ export function findLinks(token: string): Array<[start: number, end: number]> {
 
   const links: Array<[start: number, end: number]> = [];
 
-  for (const { start, end } of anchorme.list(token)) {
-    if (!isInsideWord(token, start, end)) {
-      links.push([
-        APOSTROPHE.test(token.charAt(start - 1)) ? start - 1 : start,
-        APOSTROPHE.test(token.charAt(end)) ? end + 1 : end,
-      ]);
-    }
+  for (const [start, end] of listLinks(token)) {
+    links.push([
+      APOSTROPHE.test(token.charAt(start - 1)) ? start - 1 : start,
+      APOSTROPHE.test(token.charAt(end)) ? end + 1 : end,
+    ]);
   }
 
   if (links.length && !hasWordsAround(token, links)) {
@@ -43,6 +47,35 @@ export function findLinks(token: string): Array<[start: number, end: number]> {
   }
 
   return links;
+}
+
+/**
+ * The links anchorme finds in a token. In 1.https://fayll.uz it would miss the
+ * scheme, as it reads 1.https as a domain first. So the token is cut before each
+ * scheme, and anchorme gets every part with a scheme that it knows.
+ */
+function listLinks(token: string): Array<[start: number, end: number]> {
+  const schemes = [...token.matchAll(SCHEME)];
+  const links = listLinksInPart(token.slice(0, schemes[0]?.index));
+
+  schemes.forEach(({ 0: scheme, index }, i) => {
+    const domainStart = index + scheme.length;
+    const rest = token.slice(domainStart, schemes[i + 1]?.index);
+    const shift = domainStart - KNOWN_SCHEME.length;
+
+    for (const [start, end] of listLinksInPart(KNOWN_SCHEME + rest)) {
+      links.push([start === 0 ? index : start + shift, end + shift]);
+    }
+  });
+
+  return links;
+}
+
+function listLinksInPart(part: string): Array<[start: number, end: number]> {
+  return anchorme
+    .list(part)
+    .filter(({ start, end }) => !isInsideWord(part, start, end))
+    .map(({ start, end }) => [start, end]);
 }
 
 /**
