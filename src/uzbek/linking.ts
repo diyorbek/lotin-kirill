@@ -158,21 +158,116 @@ export const CYRILLIC_LINKING: Array<[RegExp, string]> = [
   ],
 ];
 
-const LATIN_LETTER = "[\\p{L}\\p{M}ʻʼ’'`‘´]";
+const APOSTROPHES = "[ʻʼ’'`‘´]";
+const LATIN_LETTER = `(?:[\\p{L}\\p{M}]|${APOSTROPHES})`;
 
 // In Latin the particle looks the same. It mostly has a comma after it; before a
-// word the ending of the verb tells it apart: keldi-yu ketdi, kelsa-yu koʻrmasa,
-// deyman-u qilmayman. At least two letters before -asan: Hasan-u Husan.
-const PAST = 'd(?:i|im|ing|ik|ingiz|ilar)';
-const CONDITIONAL = 'sa(?:m|ng|k|ngiz|lar)?';
-const PRESENT = `${LATIN_LETTER}{2}[ay][ms]an`;
-const VERB = `(?:${PAST}|${CONDITIONAL}|${PRESENT})`;
+// word the ending of the verb tells it apart. These are the finite forms of a
+// verb, tense by tense. At least two letters before -asan and -ar: Hasan-u Husan.
+const PERSON = '(?:man|san|miz|siz(?:lar)?)';
+const STEM = `${LATIN_LETTER}{2}`;
+const FUTURE = `(?:${STEM}[aiu]r|(?<!${LATIN_LETTER})der)`;
+const VERB = `(?:${[
+  'd(?:i(?:lar)?|im|ik|ing(?:iz)?(?:lar)?)', // keldi, keldingiz
+  'sa(?:m|k|lar|ng(?:iz)?(?:lar)?)?', // kelsa, kelsangiz
+  `${STEM}[ay][ms]an`, // kelaman, demaysan
+  `(?:${STEM}a|${LATIN_LETTER}[aei]y)(?:miz|siz(?:lar)?)`, // kelamiz, demaysiz; joysiz is a noun
+  `yap(?:ti(?:lar)?|${PERSON})`, // kelyapti, kelyapman
+  `(?:moqda|moqchi|yotir)(?:lar|${PERSON})?`, // kelmoqda, kelmoqchiman, kelayotir
+  `${STEM}ajak${PERSON}?`, // borajak, borajakman
+  `(?:[gkq]an|mas|[aei]b)${PERSON}`, // kelganman, kelmasman, kelibsiz, ekanman
+  `(?:[gkq]an|mas|b)dir(?:lar|${PERSON})?`, // kelgandir, emasdir, kelibdir
+  `${FUTURE}(?:man|san|miz)`, // kelarman
+  `(?:${STEM}a|(?<!${LATIN_LETTER})de)rsiz(?:lar)?`, // kelarsiz
+  `(?:${FUTURE}|[gkq]an|mas|moqda|(?<!${LATIN_LETTER})e)mish`, // kelarmish, emish
+  `(?:${FUTURE}|[gkq]ana|mas|(?<!${LATIN_LETTER})e)kan`, // kelarkan, kelganakan, ekan
+  `(?<!${LATIN_LETTER})emas`,
+  `(?:g|kk|qq)ay${PERSON}?`, // kelgay, chiqqaymiz
+  '(?:g|kk|qq)in', // kelgin, chiqqin
+  `${STEM}sin(?:lar)?`, // kelsin
+  `(?:${STEM}a|(?<!${LATIN_LETTER})de)ylik`, // kelaylik
+].join('|')})`;
+
+// These forms can be nouns too: "the one who came", "your hand". The linking -u
+// joins two words of the same form, so the next word tells: kelgan-u ketgan and
+// koʻzing-u qoshing, but kelgan-u uni koʻrmagan and qarang-u ayting.
+const NEXT = `(?=-y?u${SPACE}${LATIN_LETTER}*`;
+const PERFECT = `(?:g|kk|qq)an(?!${NEXT}(?:g|kk|qq)an))`;
+const COMMAND = `(?:${STEM}(?:a|(?<!n)i)|(?<!${LATIN_LETTER})de)ng(?:iz)?(?:lar)?(?!${NEXT}ng(?:iz)?(?:lar)?(?!${LATIN_LETTER})))`;
+
+// Nouns that end like one of the forms above, some with "our", "your" or
+// "without": otamiz-u onamiz, chorasiz-u notavon, xabarsiz-u beparvo
+const NOUNS = [
+  // -a
+  'aka',
+  'amma',
+  'barcha',
+  'bola',
+  'chora',
+  'ega',
+  'foyda',
+  'hamma',
+  'himoya',
+  'ikkala',
+  'kimsa',
+  'ona',
+  'opa',
+  'ota',
+  'shubha',
+  'uchala',
+  'uka',
+  'xola',
+  // -ab, -ib
+  'adab',
+  'gʻazab',
+  'mansab',
+  'sabab',
+  'talab',
+  'tartib',
+  // -ar
+  'asar',
+  'baravar',
+  'barobar',
+  'bular',
+  'hunar',
+  'nazar',
+  'safar',
+  'ular',
+  'xabar',
+  'xatar',
+  'zahar',
+  'zarar',
+  // -ajak, -gan, -gay, -gin, -ng, -sin, -ylik
+  'apelsin',
+  'duragay',
+  'farang',
+  'gʻamgin',
+  'kelajak',
+  'kungay',
+  'lagan',
+  'mergan',
+  'noqulaylik',
+  'organ',
+  'oʻgay',
+  'oʻz',
+  'ovsin',
+  'qulaylik',
+  'rangin',
+  'tahsin',
+  'tizgin',
+  'tugay',
+  'xuligan',
+  'yoʻsin',
+]
+  .join('|')
+  .replaceAll('ʻ', APOSTROPHES);
+const NOUN = `(?<!${LATIN_LETTER})(?:${NOUNS})(?:miz|siz|i?ng(?:iz)?)?`;
 
 // The engine leaves links alone, but not usernames and file names: @sen-u, kitob.txt-u
 const LINK = `(?:[/@]\\S*|\\p{L}{3}\\.\\p{L}+)`;
 
 /** The hyphen before a linking -u, -yu. Not in a drawn-out sound: u-u. */
 export const LATIN_LINKING = new RegExp(
-  `(?<=${LATIN_LETTER}{2})-(?=y?u${SPACE}\\p{L})(?<!${VERB}-)(?<!${LINK}-)`,
+  `(?<=${STEM})(?:(?<!${VERB}|${PERFECT}|${COMMAND})|(?<=${NOUN}))-(?=y?u${SPACE}\\p{L})(?<!${LINK}-)`,
   'iu',
 );

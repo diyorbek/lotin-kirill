@@ -55,6 +55,154 @@ describe('Linking -u, -yu', () => {
     },
   );
 
+  test.each`
+    cyrillic                      | latin
+    ${'биламиз-у айтмаймиз'}      | ${'bilamiz-u aytmaymiz'}
+    ${'биласиз-у айтмайсиз'}      | ${'bilasiz-u aytmaysiz'}
+    ${'деймиз-у қилмаймиз'}       | ${'deymiz-u qilmaymiz'}
+    ${'келяпти-ю кўринмаяпти'}    | ${'kelyapti-yu koʻrinmayapti'}
+    ${'келяпман-у кўрмаяпман'}    | ${'kelyapman-u koʻrmayapman'}
+    ${'келмоқда-ю кўринмаяпти'}   | ${'kelmoqda-yu koʻrinmayapti'}
+    ${'келганман-у кўрмаганман'}  | ${'kelganman-u koʻrmaganman'}
+    ${'келгансан-у кўрмагансан'}  | ${'kelgansan-u koʻrmagansan'}
+    ${'кетганмиз-у билмаганмиз'}  | ${'ketganmiz-u bilmaganmiz'}
+    ${'юрибсан-у билмайсан'}      | ${'yuribsan-u bilmaysan'}
+    ${'келмоқчиман-у вақтим йўқ'} | ${'kelmoqchiman-u vaqtim yoʻq'}
+    ${'борарман-у қолмасман'}     | ${'borarman-u qolmasman'}
+    ${'уста экан-у билмабди'}     | ${'usta ekan-u bilmabdi'}
+    ${'ёмон эмас-у қиммат'}       | ${'yomon emas-u qimmat'}
+    ${'БИЛАМИЗ-У АЙТМАЙМИЗ'}      | ${'BILAMIZ-U AYTMAYMIZ'}
+  `(
+    'the particle after a tense or person ending: $cyrillic ⇄ $latin',
+    ({ cyrillic, latin }) => {
+      expect(t.toLatin(cyrillic)).toBe(latin);
+      expect(t.toCyrillic(latin)).toBe(cyrillic);
+    },
+  );
+
+  test.each`
+    cyrillic                  | latin
+    ${'отамизу онамиз'}       | ${'otamiz-u onamiz'}
+    ${'Акамизу укамиз'}       | ${'Akamiz-u ukamiz'}
+    ${'ҳаммамизу барча'}      | ${'hammamiz-u barcha'}
+    ${'чорасизу нотавон'}     | ${'chorasiz-u notavon'}
+    ${'фойдасизу зарарли'}    | ${'foydasiz-u zararli'}
+    ${'жойсизу уйсиз'}        | ${'joysiz-u uysiz'}
+    ${'тўйсизу азасиз'}       | ${'toʻysiz-u azasiz'}
+    ${'хабарсизу бепарво'}    | ${'xabarsiz-u beparvo'}
+    ${'оёғимизу қўлимиз'}     | ${'oyogʻimiz-u qoʻlimiz'}
+    ${'сизу биз'}             | ${'siz-u biz'}
+    ${'душману дўст'}         | ${'dushman-u doʻst'}
+    ${'келгану кетган'}       | ${'kelgan-u ketgan'}
+    ${'келганлару кетганлар'} | ${'kelganlar-u ketganlar'}
+    ${'келару кетар'}         | ${'kelar-u ketar'}
+  `(
+    'a noun that ends like a verb is still joined: $cyrillic ⇄ $latin',
+    ({ cyrillic, latin }) => {
+      expect(t.toLatin(cyrillic)).toBe(latin);
+      expect(t.toCyrillic(latin)).toBe(cyrillic);
+    },
+  );
+
+  describe('the particle after every finite form of a verb', () => {
+    const PERSONS = ['man', 'san', 'miz', 'siz', 'sizlar'];
+
+    // Stem, present, future, -ib and -gan forms
+    const VERBS = [
+      ['kel', 'kela', 'kelar', 'kelib', 'kelgan'],
+      ['ol', 'ola', 'olar', 'olib', 'olgan'],
+      ['koʻr', 'koʻra', 'koʻrar', 'koʻrib', 'koʻrgan'],
+      ['chiq', 'chiqa', 'chiqar', 'chiqib', 'chiqqan'],
+      ['tik', 'tika', 'tikar', 'tikib', 'tikkan'],
+      ['ishla', 'ishlay', 'ishlar', 'ishlab', 'ishlagan'],
+      ['kelma', 'kelmay', 'kelmas', 'kelmab', 'kelmagan'],
+    ];
+
+    test.each(VERBS)('%s', (stem, present, future, inferred, perfect) => {
+      const endsInVowel = stem.endsWith('a');
+      const optative = perfect.slice(0, -2); // kelg-, chiqq-, tikk-
+      const progressive = endsInVowel ? stem : `${stem}a`;
+      const command = endsInVowel ? stem : `${stem}i`;
+      const withPersons = (base: string) =>
+        PERSONS.map((person) => base + person);
+
+      const forms = [
+        ...['dim', 'ding', 'di', 'dik', 'dingiz', 'dingizlar', 'dilar'].map(
+          (ending) => stem + ending,
+        ),
+        ...['sam', 'sang', 'sa', 'sak', 'sangiz', 'sangizlar', 'salar'].map(
+          (ending) => stem + ending,
+        ),
+        ...withPersons(present),
+        `${present}di`,
+        `${present}dilar`,
+        ...withPersons(`${progressive}yap`),
+        `${progressive}yapti`,
+        `${progressive}yaptilar`,
+        ...withPersons(`${stem}moqda`),
+        `${stem}moqda`,
+        `${stem}moqdalar`,
+        ...withPersons(`${stem}moqchi`),
+        `${stem}moqchi`,
+        ...withPersons(`${present}yotir`),
+        `${present}yotir`,
+        ...withPersons(perfect),
+        perfect,
+        `${perfect}dir`,
+        `${perfect}mish`,
+        `${perfect}akan`,
+        ...withPersons(inferred),
+        `${inferred}di`,
+        ...withPersons(future),
+        `${future}mish`,
+        `${future}kan`,
+        ...withPersons(`${optative}ay`),
+        `${optative}ay`,
+        `${optative}in`,
+        `${command}ng`,
+        `${command}nglar`,
+        `${command}ngiz`,
+        `${stem}sin`,
+        `${stem}sinlar`,
+        `${progressive}ylik`,
+      ];
+      const joined = forms.filter((form) => {
+        const particle = /[aeiou]$/.test(form) ? 'yu' : 'u';
+
+        return !/-[ую] вақт$/.test(t.toCyrillic(`${form}-${particle} vaqt`));
+      });
+
+      expect(joined).toEqual([]);
+    });
+  });
+
+  test.each`
+    cyrillic                   | latin
+    ${'келган-у уни кўрмаган'} | ${'kelgan-u uni koʻrmagan'}
+    ${'келгану кетган'}        | ${'kelgan-u ketgan'}
+    ${'кўргану эшитганларим'}  | ${'koʻrgan-u eshitganlarim'}
+    ${'қаранг-у менга айтинг'} | ${'qarang-u menga ayting'}
+    ${'кўзингу қошинг'}        | ${'koʻzing-u qoshing'}
+    ${'меннингу сенинг'}       | ${'menning-u sening'}
+    ${'отангу онанг'}          | ${'otang-u onang'}
+    ${'мергану овчи'}          | ${'mergan-u ovchi'}
+    ${'келажаку ўтмиш'}        | ${'kelajak-u oʻtmish'}
+    ${'ғамгину хаста'}         | ${'gʻamgin-u xasta'}
+    ${'баҳору куз'}            | ${'bahor-u kuz'}
+  `(
+    'forms that are nouns too go by the next word or the list: $cyrillic ⇄ $latin',
+    ({ cyrillic, latin }) => {
+      expect(t.toLatin(cyrillic)).toBe(latin);
+      expect(t.toCyrillic(latin)).toBe(cyrillic);
+    },
+  );
+
+  test('the nouns with every apostrophe', () => {
+    for (const apostrophe of "ʻʼ’'`‘´") {
+      expect(t.toCyrillic(`g${apostrophe}amgin-u xasta`)).toBe('ғамгину хаста');
+    }
+  });
+
   test('a particle written together in Cyrillic gets its hyphen in Latin', () => {
     expect(t.toLatin('келдию кетди')).toBe('keldi-yu ketdi');
   });
