@@ -78,6 +78,97 @@ describe('Linking -u, -yu', () => {
   );
 
   test.each`
+    cyrillic                          | latin
+    ${'Каримова Гулбону Алишер қизи'} | ${'Karimova Gulbonu Alisher qizi'}
+    ${'Моҳибону опа'}                 | ${'Mohibonu opa'}
+    ${'Шаҳрибону билан'}              | ${'Shahribonu bilan'}
+    ${'Меҳрибону келди'}              | ${'Mehribonu keldi'}
+    ${'Дилорзу келди'}                | ${'Dilorzu keldi'}
+    ${'Криштиану Роналду гол урди'}   | ${'Krishtianu Ronaldu gol urdi'}
+    ${'Нетаньяху баёнот берди'}       | ${'Netanyaxu bayonot berdi'}
+    ${'Могадишу шаҳри'}               | ${'Mogadishu shahri'}
+    ${'Абду Раҳмон'}                  | ${'Abdu Rahmon'}
+  `('names in у stay whole: $cyrillic → $latin', ({ cyrillic, latin }) => {
+    expect(t.toLatin(cyrillic)).toBe(latin);
+  });
+
+  // Inside a sentence the capital is enough, at its start the next word tells
+  test.each`
+    cyrillic                           | latin
+    ${'Мали шаҳри Тимбукту қадимий'}   | ${'Mali shahri Timbuktu qadimiy'}
+    ${'Кеча Наруту келди'}             | ${'Kecha Narutu keldi'}
+    ${'2024 йил Вануну ишлади'}        | ${'2024-yil Vanunu ishladi'}
+    ${'Ака, Шукру қани'}               | ${'Aka, Shukru qani'}
+    ${'Файласуф Монтею айтган'}        | ${'Faylasuf Monteyu aytgan'}
+    ${'кеча Лайлию Мажнун ўқидим'}     | ${'kecha Layli-yu Majnun oʻqidim'}
+    ${'Улар Фарҳоду Ширин ҳақида'}     | ${'Ular Farhod-u Shirin haqida'}
+    ${'Арзу Гейбулла журналист'}       | ${'Arzu Geybulla jurnalist'}
+    ${'Нурбану Султон'}                | ${'Nurbanu Sulton'}
+    ${'Урарту вилояти'}                | ${'Urartu viloyati'}
+    ${'Масеру шаҳрининг маркази'}      | ${'Maseru shahrining markazi'}
+    ${'Тоғу тош'}                      | ${'Togʻ-u tosh'}
+    ${'Лайлию Мажнун'}                 | ${'Layli-yu Majnun'}
+    ${'Тоҳиру Зуҳра'}                  | ${'Tohir-u Zuhra'}
+    ${'Ўзбекистону Қозоғистон'}        | ${'Oʻzbekiston-u Qozogʻiston'}
+    ${'Сену Алишер'}                   | ${'Sen-u Alisher'}
+    ${'Улар туну кун ишлади'}          | ${'Ular tun-u kun ishladi'}
+    ${'Келди. Туну кун ишлади'}        | ${'Keldi. Tun-u kun ishladi'}
+    ${'У деди: Туну кун ишладик'}      | ${'U dedi: Tun-u kun ishladik'}
+    ${'Унинг «Меҳру муҳаббат» китоби'} | ${'Uning «Mehr-u muhabbat» kitobi'}
+  `(
+    'a capital tells a name that is on no list: $cyrillic → $latin',
+    ({ cyrillic, latin }) => {
+      expect(t.toLatin(cyrillic)).toBe(latin);
+    },
+  );
+
+  test.each`
+    cyrillic              | latin
+    ${'меҳрибону ғамхўр'} | ${'mehribon-u gʻamxoʻr'}
+    ${'Боғбону деҳқон'}   | ${'Bogʻbon-u dehqon'}
+    ${'Қурбону садақа'}   | ${'Qurbon-u sadaqa'}
+    ${'Асаду Маҳмуд'}     | ${'Asad-u Mahmud'}
+    ${'Осмону замин'}     | ${'Osmon-u zamin'}
+  `(
+    'but not nouns and known pairs: $cyrillic → $latin',
+    ({ cyrillic, latin }) => {
+      expect(t.toLatin(cyrillic)).toBe(latin);
+    },
+  );
+
+  test.each`
+    cyrillic            | latin
+    ${'борму дунёда'}   | ${'bormu dunyoda'}
+    ${'Йўқму бир киши'} | ${'Yoʻqmu bir kishi'}
+    ${'эмасму хаёли'}   | ${'emasmu xayoli'}
+    ${'бўлурму бу кун'} | ${'boʻlurmu bu kun'}
+    ${'чиқарму деган'}  | ${'chiqarmu degan'}
+    ${'бўлғайму деб'}   | ${'boʻlgʻaymu deb'}
+    ${'шарму ҳаё'}      | ${'sharm-u hayo'}
+    ${'илму фан'}       | ${'ilm-u fan'}
+    ${'олиму фозил'}    | ${'olim-u fozil'}
+  `(
+    'the question particle -му stays whole, a stem in м does not: $cyrillic → $latin',
+    ({ cyrillic, latin }) => {
+      expect(t.toLatin(cyrillic)).toBe(latin);
+    },
+  );
+
+  test.each`
+    cyrillic           | latin
+    ${'Оҳу кўзли қиз'} | ${'Ohu koʻzli qiz'}
+    ${'оҳу овчининг'}  | ${'ohu ovchining'}
+    ${'оҳу зор'}       | ${'oh-u zor'}
+    ${'оҳу фарёдини'}  | ${'oh-u faryodini'}
+    ${'оҳу нола'}      | ${'oh-u nola'}
+  `(
+    'оҳу is a deer unless a word for grief follows: $cyrillic → $latin',
+    ({ cyrillic, latin }) => {
+      expect(t.toLatin(cyrillic)).toBe(latin);
+    },
+  );
+
+  test.each`
     cyrillic                | latin
     ${'Тимбукту шаҳри'}     | ${'Timbuktu shahri'}
     ${'«Тимбукту шаҳри»'}   | ${'«Timbuktu shahri»'}
