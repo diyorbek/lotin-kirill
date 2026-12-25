@@ -85,6 +85,55 @@ describe('ц as s or ts', () => {
     expect(withList.transliterate(latin, toCyrillic)).toBe(cyrillic);
   });
 
+  // A stem in ц keeps its s before an ending, listed or not
+  test.each`
+    cyrillic               | latin
+    ${'комсомолец'}        | ${'komsomoles'}
+    ${'комсомолецлар'}     | ${'komsomoleslar'}
+    ${'комсомолецларимиз'} | ${'komsomoleslarimiz'}
+    ${'комсомолецларники'} | ${'komsomoleslarniki'}
+    ${'комсомолецлиги'}    | ${'komsomolesligi'}
+    ${'комсомолеци'}       | ${'komsomolesi'}
+    ${'КОМСОМОЛЕЦЛАР'}     | ${'KOMSOMOLESLAR'}
+    ${'ленинецлар'}        | ${'lenineslar'}
+    ${'боец'}              | ${'boyes'}
+    ${'боецлар'}           | ${'boyeslar'}
+    ${'боецмиз'}           | ${'boyesmiz'}
+    ${'Донец'}             | ${'Dones'}
+    ${'Донецда'}           | ${'Donesda'}
+    ${'Череповец'}         | ${'Cherepoves'}
+    ${'Череповецда'}       | ${'Cherepovesda'}
+    ${'Череповецдагилар'}  | ${'Cherepovesdagilar'}
+    ${'Петродворецдаги'}   | ${'Petrodvoresdagi'}
+    ${'Петродворецликлар'} | ${'Petrodvoresliklar'}
+    ${'Кац'}               | ${'Kas'}
+    ${'Кацнинг'}           | ${'Kasning'}
+    ${'Кацники'}           | ${'Kasniki'}
+    ${'абзацни'}           | ${'abzasni'}
+    ${'абзацини'}          | ${'abzasini'}
+  `('before an ending: $cyrillic → $latin', ({ cyrillic, latin }) => {
+    expect(withList.transliterate(cyrillic, toLatin)).toBe(latin);
+    expect(rulesOnly.transliterate(cyrillic, toLatin)).toBe(latin);
+  });
+
+  test.each`
+    cyrillic          | latin
+    ${'боцманлик'}    | ${'botsmanlik'}
+    ${'плацдарм'}     | ${'platsdarm'}
+    ${'Донецк'}       | ${'Donetsk'}
+    ${'Донецкдан'}    | ${'Donetskdan'}
+    ${'Донецов'}      | ${'Donetsov'}
+    ${'Череповецкий'} | ${'Cherepovetskiy'}
+    ${'Троцкийнинг'}  | ${'Trotskiyning'}
+    ${'лицейда'}      | ${'litseyda'}
+    ${'милиция'}      | ${'militsiya'}
+    ${'геноцидни'}    | ${'genotsidni'}
+    ${'глицин'}       | ${'glitsin'}
+  `('inside a stem: $cyrillic → $latin', ({ cyrillic, latin }) => {
+    expect(withList.transliterate(cyrillic, toLatin)).toBe(latin);
+    expect(rulesOnly.transliterate(cyrillic, toLatin)).toBe(latin);
+  });
+
   test.each`
     latin               | cyrillic
     ${'abzats'}         | ${'абзац'}
