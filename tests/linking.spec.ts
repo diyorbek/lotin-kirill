@@ -17,8 +17,6 @@ describe('Linking -u, -yu', () => {
     ${'азму шижоат'}               | ${'azm-u shijoat'}
     ${'ёру дўст'}                  | ${'yor-u doʻst'}
     ${'боғу роғ'}                  | ${'bogʻ-u rogʻ'}
-    ${'Фарҳоду Ширин'}             | ${'Farhod-u Shirin'}
-    ${'Ҳасану Ҳусан'}              | ${'Hasan-u Husan'}
     ${'Яхшию ёмон, туну\u00a0кун'} | ${'Yaxshi-yu yomon, tun-u\u00a0kun'}
   `('$cyrillic ⇄ $latin', ({ cyrillic, latin }) => {
     expect(t.toLatin(cyrillic)).toBe(latin);
@@ -80,57 +78,84 @@ describe('Linking -u, -yu', () => {
   test.each`
     cyrillic                          | latin
     ${'Каримова Гулбону Алишер қизи'} | ${'Karimova Gulbonu Alisher qizi'}
-    ${'Моҳибону опа'}                 | ${'Mohibonu opa'}
-    ${'Шаҳрибону билан'}              | ${'Shahribonu bilan'}
-    ${'Меҳрибону келди'}              | ${'Mehribonu keldi'}
-    ${'Дилорзу келди'}                | ${'Dilorzu keldi'}
-    ${'Криштиану Роналду гол урди'}   | ${'Krishtianu Ronaldu gol urdi'}
-    ${'Нетаньяху баёнот берди'}       | ${'Netanyaxu bayonot berdi'}
-    ${'Могадишу шаҳри'}               | ${'Mogadishu shahri'}
-    ${'Абду Раҳмон'}                  | ${'Abdu Rahmon'}
-  `('names in у stay whole: $cyrillic → $latin', ({ cyrillic, latin }) => {
-    expect(t.toLatin(cyrillic)).toBe(latin);
-  });
-
-  // Inside a sentence the capital is enough, at its start the next word tells
-  test.each`
-    cyrillic                           | latin
-    ${'Мали шаҳри Тимбукту қадимий'}   | ${'Mali shahri Timbuktu qadimiy'}
-    ${'Кеча Наруту келди'}             | ${'Kecha Narutu keldi'}
-    ${'2024 йил Вануну ишлади'}        | ${'2024-yil Vanunu ishladi'}
-    ${'Ака, Шукру қани'}               | ${'Aka, Shukru qani'}
-    ${'Файласуф Монтею айтган'}        | ${'Faylasuf Monteyu aytgan'}
-    ${'кеча Лайлию Мажнун ўқидим'}     | ${'kecha Layli-yu Majnun oʻqidim'}
-    ${'Улар Фарҳоду Ширин ҳақида'}     | ${'Ular Farhod-u Shirin haqida'}
-    ${'Арзу Гейбулла журналист'}       | ${'Arzu Geybulla jurnalist'}
-    ${'Нурбану Султон'}                | ${'Nurbanu Sulton'}
-    ${'Урарту вилояти'}                | ${'Urartu viloyati'}
-    ${'Масеру шаҳрининг маркази'}      | ${'Maseru shahrining markazi'}
-    ${'Тоғу тош'}                      | ${'Togʻ-u tosh'}
-    ${'Лайлию Мажнун'}                 | ${'Layli-yu Majnun'}
-    ${'Тоҳиру Зуҳра'}                  | ${'Tohir-u Zuhra'}
-    ${'Ўзбекистону Қозоғистон'}        | ${'Oʻzbekiston-u Qozogʻiston'}
-    ${'Сену Алишер'}                   | ${'Sen-u Alisher'}
-    ${'Улар туну кун ишлади'}          | ${'Ular tun-u kun ishladi'}
-    ${'Келди. Туну кун ишлади'}        | ${'Keldi. Tun-u kun ishladi'}
-    ${'У деди: Туну кун ишладик'}      | ${'U dedi: Tun-u kun ishladik'}
-    ${'Унинг «Меҳру муҳаббат» китоби'} | ${'Uning «Mehr-u muhabbat» kitobi'}
+    ${'пойтахти Могадишу катта'}      | ${'poytaxti Mogadishu katta'}
+    ${'Мали шаҳри Тимбукту қадимий'}  | ${'Mali shahri Timbuktu qadimiy'}
+    ${'Кеча Наруту келди'}            | ${'Kecha Narutu keldi'}
+    ${'2024 йил Вануну ишлади'}       | ${'2024-yil Vanunu ishladi'}
+    ${'Ака, Шукру қани'}              | ${'Aka, Shukru qani'}
+    ${'Файласуф Монтею айтган'}       | ${'Faylasuf Monteyu aytgan'}
   `(
-    'a capital tells a name that is on no list: $cyrillic → $latin',
+    'a capitalized word inside a sentence is a name: $cyrillic → $latin',
     ({ cyrillic, latin }) => {
       expect(t.toLatin(cyrillic)).toBe(latin);
     },
   );
 
   test.each`
-    cyrillic              | latin
-    ${'меҳрибону ғамхўр'} | ${'mehribon-u gʻamxoʻr'}
-    ${'Боғбону деҳқон'}   | ${'Bogʻbon-u dehqon'}
-    ${'Қурбону садақа'}   | ${'Qurbon-u sadaqa'}
-    ${'Асаду Маҳмуд'}     | ${'Asad-u Mahmud'}
-    ${'Осмону замин'}     | ${'Osmon-u zamin'}
+    cyrillic                        | latin
+    ${'Криштиану Роналду гол урди'} | ${'Krishtianu Ronaldu gol urdi'}
+    ${'Арзу Гейбулла журналист'}    | ${'Arzu Geybulla jurnalist'}
+    ${'Нурбану Султон'}             | ${'Nurbanu Sulton'}
+    ${'Абду Раҳмон'}                | ${'Abdu Rahmon'}
   `(
-    'but not nouns and known pairs: $cyrillic → $latin',
+    'two capitalized words in a row are one name: $cyrillic → $latin',
+    ({ cyrillic, latin }) => {
+      expect(t.toLatin(cyrillic)).toBe(latin);
+    },
+  );
+
+  // There any word has the capital, so it tells nothing
+  test.each`
+    cyrillic                           | latin
+    ${'Тоғу тош'}                      | ${'Togʻ-u tosh'}
+    ${'Боғбону деҳқон'}                | ${'Bogʻbon-u dehqon'}
+    ${'Келди. Туну кун ишлади'}        | ${'Keldi. Tun-u kun ishladi'}
+    ${'«Келди.» Туну кун ишлади'}      | ${'«Keldi.» Tun-u kun ishladi'}
+    ${'— Туну кун ишладим'}            | ${'— Tun-u kun ishladim'}
+    ${'У деди: Туну кун ишладик'}      | ${'U dedi: Tun-u kun ishladik'}
+    ${'Унинг «Меҳру муҳаббат» китоби'} | ${'Uning «Mehr-u muhabbat» kitobi'}
+    ${'1) Туну кун ишлади'}            | ${'1) Tun-u kun ishladi'}
+    ${'а) Туну кун ишлади'}            | ${'a) Tun-u kun ishladi'}
+    ${'Улар туну кун ишлади'}          | ${'Ular tun-u kun ishladi'}
+    ${'меҳрибону ғамхўр'}              | ${'mehribon-u gʻamxoʻr'}
+  `(
+    'at the start of a sentence, a quote or a list item the hyphen stays: $cyrillic → $latin',
+    ({ cyrillic, latin }) => {
+      expect(t.toLatin(cyrillic)).toBe(latin);
+    },
+  );
+
+  // What the letters do not tell is left to the caller's exceptions
+  test.each`
+    cyrillic                        | latin
+    ${'Могадишу шаҳри'}             | ${'Mogadish-u shahri'}
+    ${'Моҳибону опа'}               | ${'Mohibon-u opa'}
+    ${'Фарҳоду Ширин'}              | ${'Farhodu Shirin'}
+    ${'Улар Эрону Туронни кезди'}   | ${'Ular Eronu Turonni kezdi'}
+    ${'Улар Қуръону ҳадисни ўқиди'} | ${'Ular Qurʼonu hadisni oʻqidi'}
+    ${'борму дунёда'}               | ${'borm-u dunyoda'}
+    ${'оҳу сувга келди'}            | ${'oh-u suvga keldi'}
+  `(
+    'a name at the start, a pair with a capital and a rare word go wrong: $cyrillic → $latin',
+    ({ cyrillic, latin }) => {
+      expect(t.toLatin(cyrillic)).toBe(latin);
+    },
+  );
+
+  test.each`
+    latin                | cyrillic
+    ${'Farhod-u Shirin'} | ${'Фарҳоду Ширин'}
+    ${'Hasan-u Husan'}   | ${'Ҳасану Ҳусан'}
+  `('a pair of names from Latin: $latin → $cyrillic', ({ latin, cyrillic }) => {
+    expect(t.toCyrillic(latin)).toBe(cyrillic);
+  });
+
+  test.each`
+    cyrillic                         | latin
+    ${'Ҳайвонот боғида гну бор эди'} | ${'Hayvonot bogʻida gnu bor edi'}
+    ${'Чжу шаҳри'}                   | ${'Chju shahri'}
+  `(
+    'a word with no vowel before the у stays whole: $cyrillic → $latin',
     ({ cyrillic, latin }) => {
       expect(t.toLatin(cyrillic)).toBe(latin);
     },
@@ -138,31 +163,31 @@ describe('Linking -u, -yu', () => {
 
   test.each`
     cyrillic            | latin
-    ${'борму дунёда'}   | ${'bormu dunyoda'}
-    ${'Йўқму бир киши'} | ${'Yoʻqmu bir kishi'}
-    ${'эмасму хаёли'}   | ${'emasmu xayoli'}
     ${'бўлурму бу кун'} | ${'boʻlurmu bu kun'}
     ${'чиқарму деган'}  | ${'chiqarmu degan'}
     ${'бўлғайму деб'}   | ${'boʻlgʻaymu deb'}
+    ${'қилғайму ёр'}    | ${'qilgʻaymu yor'}
     ${'шарму ҳаё'}      | ${'sharm-u hayo'}
     ${'илму фан'}       | ${'ilm-u fan'}
     ${'олиму фозил'}    | ${'olim-u fozil'}
   `(
-    'the question particle -му stays whole, a stem in м does not: $cyrillic → $latin',
+    'the question particle -му after -ар, -ур, -ғай stays whole, a stem in м does not: $cyrillic → $latin',
     ({ cyrillic, latin }) => {
       expect(t.toLatin(cyrillic)).toBe(latin);
     },
   );
 
   test.each`
-    cyrillic           | latin
-    ${'Оҳу кўзли қиз'} | ${'Ohu koʻzli qiz'}
-    ${'оҳу овчининг'}  | ${'ohu ovchining'}
-    ${'оҳу зор'}       | ${'oh-u zor'}
-    ${'оҳу фарёдини'}  | ${'oh-u faryodini'}
-    ${'оҳу нола'}      | ${'oh-u nola'}
+    cyrillic                             | latin
+    ${'купил книгу и тетрадь'}           | ${'kupil knigu i tetrad'}
+    ${'дорогу в город'}                  | ${'dorogu v gorod'}
+    ${'в прошлом году купили дом'}       | ${'v proshlom godu kupili dom'}
+    ${'сестру с братом, письму к другу'} | ${'sestru s bratom, pismu k drugu'}
+    ${'10 с давомида туну кун ишлади'}   | ${'10 s davomida tun-u kun ishladi'}
+    ${'в) туну кун'}                     | ${'v) tun-u kun'}
+    ${'«к» ҳарфи, туну кун'}             | ${'«k» harfi, tun-u kun'}
   `(
-    'оҳу is a deer unless a word for grief follows: $cyrillic → $latin',
+    'a sentence with the word и, в, с or к is Russian: $cyrillic → $latin',
     ({ cyrillic, latin }) => {
       expect(t.toLatin(cyrillic)).toBe(latin);
     },

@@ -83,20 +83,17 @@ const WORDS_IN_U = anyOf([
   'ўлгу',
   'ўрду',
   // Arabic phrases; those with Аллоҳу are in the pattern below
-  'абду',
   'абу',
   'алҳамду',
   'анҳу',
   'ассалому',
   'бетаҳамму',
-  'бинту',
   'салому',
   'субҳанаҳу',
   'субҳонаҳу',
   'умму',
   // Loanwords and names
   'баку',
-  'банту',
   'боку',
   'вануату',
   'гансу',
@@ -106,42 +103,15 @@ const WORDS_IN_U = anyOf([
   'какаду',
   'катманду',
   'кенгуру',
-  'криштиану',
-  'могадишу',
-  'неру',
-  'нетаньяху',
   'перу',
   'рагу',
-  'роналду',
-  'телугу',
   'тувалу',
   'урду',
   'ушу',
-  'хуфу',
-  'чаушеску',
   'ҳинду',
   'чорсу',
   'қутадғу',
 ]);
-
-// Names built on бону and орзу are an open class: Гулбону, Моҳибону, Дилорзу. The
-// capital tells a name in -бону from a noun in -бон with the linking -u: меҳрибону
-// ғамхўр. These nouns can start a sentence: Боғбону деҳқон.
-const NOUNS_IN_BON = anyOf([
-  'биёбон',
-  'боғбон',
-  'забон',
-  'қурбон',
-  'мезбон',
-  'посбон',
-  'соябон',
-  'хиёбон',
-]);
-const NAMES_IN_U = `(?!(?:${NOUNS_IN_BON})у)\\p{Lu}\\p{L}*б[оа]ну|\\p{L}+орзу`;
-
-// The question particle -му of verse: борму дунёда, бўлурму, қилғайму. Two letters
-// before -арму: шарму ҳаё has the linking -u.
-const QUESTIONS_IN_MU = `(?:${anyOf(['бор', 'дер', 'йўқ', 'эмас'])}|\\p{L}{2,}[ау]р|\\p{L}*[гғқ]ай)му`;
 
 // The words of more than one syllable whose й merges with the у into ю:
 // карнаю сурнай is karnay-u surnay, but каттаю кичик is katta-yu kichik
@@ -169,70 +139,33 @@ const VOWEL_BEFORE = `(?<=${WORD_START}\\p{L}\\p{Ll}*[${VOWELS}])`;
 const FIRST_CONSONANTS = `(?:[${CONSONANTS}${CONSONANTS.toUpperCase()}][${CONSONANTS}]*)?`;
 const Y_BEFORE = `(?<=${WORD_START}(?:${FIRST_CONSONANTS}[${VOWELS}${VOWELS.toUpperCase()}]ъ?|${WORDS_IN_Y}))`;
 
-// оҳу is a deer, but оҳ + у before a word for grief: оҳу зор, оҳу фарёд
-const GRIEF = [
-  'алам',
-  'афғон',
-  'воҳ',
-  'зор',
-  'надомат',
-  'нола',
-  'фарёд',
-  'фиғон',
-  'ҳасрат',
-].join('|');
-const DEER = `[Оо]ҳу(?!${SPACE}(?:${GRIEF}))`;
+// A word needs a vowel before the у: гну and Чжу end in у by themselves
+const NO_VOWEL = `[^${VOWELS}${VOWELS.toUpperCase()}\\P{L}]+у`;
 
-const IN_U = `(?<!${WORD_START}(?:${WORDS_IN_U}|${NAMES_IN_U}|${QUESTIONS_IN_MU}|${DEER}|\\p{L}*лл[ао]ҳу))`;
+// The question particle -му of verse, after the endings -ар, -ур and -ғай: бўлурму,
+// чиқарму, қилғайму. Two letters before -арму: шарму ҳаё has the linking -u.
+const QUESTION_IN_MU = '(?:\\p{L}{2,}[ау]р|\\p{L}*[гғқ]ай)му';
 
-// Uzbek has no ы and щ: a sentence with one is Russian, where у and ю are endings.
+const IN_U = `(?<!${WORD_START}(?:${WORDS_IN_U}|${NO_VOWEL}|${QUESTION_IN_MU}|\\p{L}*лл[ао]ҳу))`;
+
+// Uzbek has no ы and щ, and no word и, в, с or к: a sentence with one of them is
+// Russian, where у and ю are endings. After a number в and с are units: 10 с.
 // The limit keeps a long text without full stops fast.
 const SENTENCE = '[^.!?…\\n]{0,200}';
-const NOT_RUSSIAN = `(?<![ыщЫЩ]${SENTENCE})(?!${SENTENCE}[ыщЫЩ])`;
+const RUSSIAN_WORD = `(?<![\\p{L}\\p{M}\\p{N}-]|\\p{N}${SPACE})[ивск](?=\\s)`;
+const RUSSIAN = `(?:[ыщЫЩ]|${RUSSIAN_WORD})`;
+const NOT_RUSSIAN = `(?<!${RUSSIAN}${SENTENCE})(?!${SENTENCE}${RUSSIAN})`;
 
 const WORD_AFTER = `(?=${SPACE}\\p{L})`;
 
-// A capital tells a name, which ends in у by itself: пойтахти Могадишу катта. At
-// the start of a line, a sentence or a quote any word has the capital (Туну кун),
-// so there the next word must tell: another name, or what kind of place it is.
-const PLACES = [
-  'вилоят',
-  'дарёс',
-  'кўл',
-  'қишлоғ',
-  'маҳаллас',
-  'округ',
-  'орол',
-  'провинцияс',
-  'район',
-  'тоғ',
-  'туман',
-  'шаҳр',
-  'штат',
-].join('|');
-const INSIDE = `(?<=[\\p{L}\\p{N},;)»”]${SPACE}\\p{Lu}\\p{Ll}*)${SPACE}\\p{Ll}`;
-const BEFORE_PLACE = `(?<=${WORD_START}\\p{Lu}\\p{Ll}*)${SPACE}(?:${PLACES})и`;
-
-// Two names in a row are mostly one person: Арзу Гейбулла. The pairs are few:
-// lovers and twins of the epics, countries, and a pronoun that starts a sentence.
-const PAIRED = [
-  'Асад',
-  'Биз',
-  'Вомиқ',
-  'Лайли',
-  'Одам',
-  'Сен',
-  'Сиз',
-  'Тоҳир',
-  'Фарҳод',
-  'Хусрав',
-  'Эрон',
-  'Юсуф',
-  'Ҳасан',
-  '\\p{L}+истон',
-].join('|');
-const BEFORE_NAME = `(?<=${WORD_START}(?!(?:${PAIRED})[ую])\\p{Lu}\\p{Ll}*)${SPACE}\\p{Lu}`;
-const NOT_NAME = `(?!${INSIDE}|${BEFORE_PLACE}|${BEFORE_NAME})`;
+// A capital inside a sentence tells a name, which ends in у by itself: пойтахти
+// Могадишу катта. At the start of a line, a sentence, a quote or an item of a list
+// any word has the capital (Туну кун), so there only a second capital tells: Арзу
+// Гейбулла.
+const CAPITALIZED = '\\p{Lu}\\p{Ll}*';
+const INSIDE = `(?<=[\\p{L}\\p{N},;]${SPACE}${CAPITALIZED})`;
+const BEFORE_NAME = `(?<=${WORD_START}${CAPITALIZED})${SPACE}\\p{Lu}`;
+const NOT_NAME = `(?!${INSIDE}|${BEFORE_NAME})`;
 
 /** Run in this order: what the first one changes no longer ends in ю. */
 export const CYRILLIC_LINKING: Array<[RegExp, string]> = [
