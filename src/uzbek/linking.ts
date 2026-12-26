@@ -186,21 +186,46 @@ export const CYRILLIC_LINKING: Array<[RegExp, string]> = [
   ],
 ];
 
-const LATIN_LETTER = "[\\p{L}\\p{M}ʻʼ’'`‘´]";
+const APOSTROPHES = "[ʻʼ’'`‘´]";
+const LATIN_LETTER = `(?:[\\p{L}\\p{M}]|${APOSTROPHES})`;
 
 // In Latin the particle looks the same. It mostly has a comma after it; before a
-// word the ending of the verb tells it apart: keldi-yu ketdi, kelsa-yu koʻrmasa,
-// deyman-u qilmayman. At least two letters before -asan: Hasan-u Husan.
-const PAST = 'd(?:i|im|ing|ik|ingiz|ilar)';
-const CONDITIONAL = 'sa(?:m|ng|k|ngiz|lar)?';
-const PRESENT = `${LATIN_LETTER}{2}[ay][ms]an`;
-const VERB = `(?:${PAST}|${CONDITIONAL}|${PRESENT})`;
+// word the ending of the verb tells it apart. These are the finite forms of a
+// verb, tense by tense. At least two letters before -asan and -ar: Hasan-u Husan.
+//
+// Only the ending is read, so a noun that ends like one of these keeps its hyphen
+// too: otamiz-u onamiz, kelgan-u ketgan, koʻzing-u qoshing.
+const PERSON = '(?:man|san|miz|siz(?:lar)?)';
+const STEM = `${LATIN_LETTER}{2}`;
+const FUTURE = `(?:${STEM}[aiu]r|(?<!${LATIN_LETTER})der)`;
+const VERB = `(?:${[
+  'd(?:i(?:lar)?|im|ik|ing(?:iz)?(?:lar)?)', // keldi, keldingiz
+  'sa(?:m|k|lar|ng(?:iz)?(?:lar)?)?', // kelsa, kelsangiz
+  `${STEM}[ay][ms]an`, // kelaman, demaysan
+  `(?:${STEM}a|${LATIN_LETTER}[aei]y)(?:miz|siz(?:lar)?)`, // kelamiz, demaysiz; joysiz is a noun
+  `yap(?:ti(?:lar)?|${PERSON})`, // kelyapti, kelyapman
+  `(?:moqda|moqchi|yotir)(?:lar|${PERSON})?`, // kelmoqda, kelmoqchiman, kelayotir
+  `${STEM}ajak${PERSON}?`, // borajak, borajakman
+  '(?:g|kk|qq)an', // kelgan, chiqqan
+  `(?:[gkq]an|mas|[aei]b)${PERSON}`, // kelganman, kelmasman, kelibsiz, ekanman
+  `(?:[gkq]an|mas|b)dir(?:lar|${PERSON})?`, // kelgandir, emasdir, kelibdir
+  `${FUTURE}(?:man|san|miz)`, // kelarman
+  `(?:${STEM}a|(?<!${LATIN_LETTER})de)rsiz(?:lar)?`, // kelarsiz
+  `(?:${FUTURE}|[gkq]an|mas|moqda|(?<!${LATIN_LETTER})e)mish`, // kelarmish, emish
+  `(?:${FUTURE}|[gkq]ana|mas|(?<!${LATIN_LETTER})e)kan`, // kelarkan, kelganakan, ekan
+  `(?<!${LATIN_LETTER})emas`,
+  `(?:g|kk|qq)ay${PERSON}?`, // kelgay, chiqqaymiz
+  '(?:g|kk|qq)in', // kelgin, chiqqin
+  `(?:${STEM}(?:a|(?<!n)i)|(?<!${LATIN_LETTER})de)ng(?:iz)?(?:lar)?`, // keling, qarang, denglar; not mening
+  `${STEM}sin(?:lar)?`, // kelsin
+  `(?:${STEM}a|(?<!${LATIN_LETTER})de)ylik`, // kelaylik
+].join('|')})`;
 
 // The engine leaves links alone, but not usernames and file names: @sen-u, kitob.txt-u
 const LINK = `(?:[/@]\\S*|\\p{L}{3}\\.\\p{L}+)`;
 
 /** The hyphen before a linking -u, -yu. Not in a drawn-out sound: u-u. */
 export const LATIN_LINKING = new RegExp(
-  `(?<=${LATIN_LETTER}{2})-(?=y?u${SPACE}\\p{L})(?<!${VERB}-)(?<!${LINK}-)`,
+  `(?<=${STEM})(?<!${VERB})-(?=y?u${SPACE}\\p{L})(?<!${LINK}-)`,
   'iu',
 );

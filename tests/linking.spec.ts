@@ -53,6 +53,148 @@ describe('Linking -u, -yu', () => {
     },
   );
 
+  test.each`
+    cyrillic                      | latin
+    ${'биламиз-у айтмаймиз'}      | ${'bilamiz-u aytmaymiz'}
+    ${'биласиз-у айтмайсиз'}      | ${'bilasiz-u aytmaysiz'}
+    ${'деймиз-у қилмаймиз'}       | ${'deymiz-u qilmaymiz'}
+    ${'келяпти-ю кўринмаяпти'}    | ${'kelyapti-yu koʻrinmayapti'}
+    ${'келяпман-у кўрмаяпман'}    | ${'kelyapman-u koʻrmayapman'}
+    ${'келмоқда-ю кўринмаяпти'}   | ${'kelmoqda-yu koʻrinmayapti'}
+    ${'келганман-у кўрмаганман'}  | ${'kelganman-u koʻrmaganman'}
+    ${'келгансан-у кўрмагансан'}  | ${'kelgansan-u koʻrmagansan'}
+    ${'кетганмиз-у билмаганмиз'}  | ${'ketganmiz-u bilmaganmiz'}
+    ${'юрибсан-у билмайсан'}      | ${'yuribsan-u bilmaysan'}
+    ${'келмоқчиман-у вақтим йўқ'} | ${'kelmoqchiman-u vaqtim yoʻq'}
+    ${'борарман-у қолмасман'}     | ${'borarman-u qolmasman'}
+    ${'уста экан-у билмабди'}     | ${'usta ekan-u bilmabdi'}
+    ${'ёмон эмас-у қиммат'}       | ${'yomon emas-u qimmat'}
+    ${'келган-у уни кўрмаган'}    | ${'kelgan-u uni koʻrmagan'}
+    ${'айтган-у бажармаган'}      | ${'aytgan-u bajarmagan'}
+    ${'қаранг-у менга айтинг'}    | ${'qarang-u menga ayting'}
+    ${'олинг-у тузатинг'}         | ${'oling-u tuzating'}
+    ${'БИЛАМИЗ-У АЙТМАЙМИЗ'}      | ${'BILAMIZ-U AYTMAYMIZ'}
+  `(
+    'the particle after a tense or person ending: $cyrillic ⇄ $latin',
+    ({ cyrillic, latin }) => {
+      expect(t.toLatin(cyrillic)).toBe(latin);
+      expect(t.toCyrillic(latin)).toBe(cyrillic);
+    },
+  );
+
+  test.each`
+    cyrillic                  | latin
+    ${'жойсизу уйсиз'}        | ${'joysiz-u uysiz'}
+    ${'тўйсизу азасиз'}       | ${'toʻysiz-u azasiz'}
+    ${'оёғимизу қўлимиз'}     | ${'oyogʻimiz-u qoʻlimiz'}
+    ${'сизу биз'}             | ${'siz-u biz'}
+    ${'душману дўст'}         | ${'dushman-u doʻst'}
+    ${'келганлару кетганлар'} | ${'kelganlar-u ketganlar'}
+    ${'келару кетар'}         | ${'kelar-u ketar'}
+    ${'менингу сенинг'}       | ${'mening-u sening'}
+    ${'баҳору куз'}           | ${'bahor-u kuz'}
+  `(
+    'a word that only looks like a verb form is joined: $cyrillic ⇄ $latin',
+    ({ cyrillic, latin }) => {
+      expect(t.toLatin(cyrillic)).toBe(latin);
+      expect(t.toCyrillic(latin)).toBe(cyrillic);
+    },
+  );
+
+  describe('the particle after every finite form of a verb', () => {
+    const PERSONS = ['man', 'san', 'miz', 'siz', 'sizlar'];
+
+    // Stem, present, future, -ib and -gan forms
+    const VERBS = [
+      ['kel', 'kela', 'kelar', 'kelib', 'kelgan'],
+      ['ol', 'ola', 'olar', 'olib', 'olgan'],
+      ['koʻr', 'koʻra', 'koʻrar', 'koʻrib', 'koʻrgan'],
+      ['chiq', 'chiqa', 'chiqar', 'chiqib', 'chiqqan'],
+      ['tik', 'tika', 'tikar', 'tikib', 'tikkan'],
+      ['ishla', 'ishlay', 'ishlar', 'ishlab', 'ishlagan'],
+      ['kelma', 'kelmay', 'kelmas', 'kelmab', 'kelmagan'],
+    ];
+
+    test.each(VERBS)('%s', (stem, present, future, inferred, perfect) => {
+      const endsInVowel = stem.endsWith('a');
+      const optative = perfect.slice(0, -2); // kelg-, chiqq-, tikk-
+      const progressive = endsInVowel ? stem : `${stem}a`;
+      const command = endsInVowel ? stem : `${stem}i`;
+      const withPersons = (base: string) =>
+        PERSONS.map((person) => base + person);
+
+      const forms = [
+        ...['dim', 'ding', 'di', 'dik', 'dingiz', 'dingizlar', 'dilar'].map(
+          (ending) => stem + ending,
+        ),
+        ...['sam', 'sang', 'sa', 'sak', 'sangiz', 'sangizlar', 'salar'].map(
+          (ending) => stem + ending,
+        ),
+        ...withPersons(present),
+        `${present}di`,
+        `${present}dilar`,
+        ...withPersons(`${progressive}yap`),
+        `${progressive}yapti`,
+        `${progressive}yaptilar`,
+        ...withPersons(`${stem}moqda`),
+        `${stem}moqda`,
+        `${stem}moqdalar`,
+        ...withPersons(`${stem}moqchi`),
+        `${stem}moqchi`,
+        ...withPersons(`${present}yotir`),
+        `${present}yotir`,
+        ...withPersons(perfect),
+        perfect,
+        `${perfect}dir`,
+        `${perfect}mish`,
+        `${perfect}akan`,
+        ...withPersons(inferred),
+        `${inferred}di`,
+        ...withPersons(future),
+        `${future}mish`,
+        `${future}kan`,
+        ...withPersons(`${optative}ay`),
+        `${optative}ay`,
+        `${optative}in`,
+        `${command}ng`,
+        `${command}nglar`,
+        `${command}ngiz`,
+        `${stem}sin`,
+        `${stem}sinlar`,
+        `${progressive}ylik`,
+      ];
+      const joined = forms.filter((form) => {
+        const particle = /[aeiou]$/.test(form) ? 'yu' : 'u';
+
+        return !/-[ую] вақт$/.test(t.toCyrillic(`${form}-${particle} vaqt`));
+      });
+
+      expect(joined).toEqual([]);
+    });
+  });
+
+  // Only the ending is read: no list of nouns, no look at the next word
+  test.each`
+    latin                        | cyrillic
+    ${'otamiz-u onamiz'}         | ${'отамиз-у онамиз'}
+    ${'chorasiz-u notavon'}      | ${'чорасиз-у нотавон'}
+    ${'xabarsiz-u beparvo'}      | ${'хабарсиз-у бепарво'}
+    ${'maktabsiz-u kitobsiz'}    | ${'мактабсиз-у китобсиз'}
+    ${'kelgan-u ketgan'}         | ${'келган-у кетган'}
+    ${'koʻrgan-u eshitganlarim'} | ${'кўрган-у эшитганларим'}
+    ${'koʻzing-u qoshing'}       | ${'кўзинг-у қошинг'}
+    ${'otang-u onang'}           | ${'отанг-у онанг'}
+    ${'mergan-u ovchi'}          | ${'мерган-у овчи'}
+    ${'kelajak-u oʻtmish'}       | ${'келажак-у ўтмиш'}
+    ${'gʻamgin-u xasta'}         | ${'ғамгин-у хаста'}
+  `(
+    'a noun that ends like a verb form keeps its hyphen too: $latin → $cyrillic',
+    ({ cyrillic, latin }) => {
+      expect(t.toCyrillic(latin)).toBe(cyrillic);
+      expect(t.toLatin(cyrillic)).toBe(latin);
+    },
+  );
+
   test('a particle written together in Cyrillic gets its hyphen in Latin', () => {
     expect(t.toLatin('келдию кетди')).toBe('keldi-yu ketdi');
   });
