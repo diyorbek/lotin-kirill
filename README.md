@@ -60,6 +60,8 @@ The `-u` (`-yu` after a vowel) that links two words like "and" takes a hyphen in
 
 A pair whose second part repeats the stem of a first part in -dan takes a hyphen in Cyrillic and a space in Latin: `тўғридан-тўғри` ⇄ `toʻgʻridan toʻgʻri`, `йилдан-йилга` ⇄ `yildan yilga`. Pairs of two stems keep the hyphen: `ундан-бундан` ⇄ `undan-bundan`. Latin writes a phrase as two words too, so from Latin a bare repeat gets the hyphen only for the stems that make such pairs, such as `koʻp`, `toʻgʻri` and `yangi`: `gapdan gap chiqdi` ⇄ `гапдан гап чиқди`. With -ga every stem does: `darsdan darsga` ⇄ `дарсдан-дарсга`.
 
+Roman numerals stay as they are: `XX asr` ⇄ `XX аср`, `IV. Bob` ⇄ `IV. Боб`. From Latin to Cyrillic, one letter with a dot is an initial: `V. I. Lenin` → `В. И. Ленин`. Only `I.`, `V.` and `X.` at the start of a line are numerals, when no capital follows: `I. bob` → `I. боб`. A heading like `I. Kirish` looks the same as `I. Karimov`, so it becomes `И. Кириш`.
+
 No rule reads across a line break, so a long text can be converted line by line, or in chunks that end at a line break, with the same result as a whole.
 
 ### Detecting the alphabet

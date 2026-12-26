@@ -12,7 +12,7 @@ export class Transliteration {
   private longestLetter: number;
   private rules: Rule[];
   private textRules: Array<[RegExp, string]>;
-  private skip: Array<(token: string) => boolean>;
+  private skip: Array<(token: string, text: string, index: number) => boolean>;
   private skipParts: NonNullable<Definition['skipParts']>;
   private word: RegExp;
   private isWord: RegExp;
@@ -121,7 +121,7 @@ export class Transliteration {
       match = tokens.exec(rewritten)
     ) {
       output.keep(match.index);
-      this.transliterateToken(output, match[0], match.index);
+      this.transliterateToken(output, match[0], rewritten, match.index);
     }
 
     return output.finish();
@@ -177,9 +177,14 @@ export class Transliteration {
     return false;
   }
 
-  /** Writes a token that starts at `start` in the source of `output`. */
-  private transliterateToken(output: Output, token: string, start: number) {
-    if (this.skip.some((skip) => skip(token))) {
+  /** Writes a token that starts at `start` in `text`, the source of `output`. */
+  private transliterateToken(
+    output: Output,
+    token: string,
+    text: string,
+    start: number,
+  ) {
+    if (this.skip.some((skip) => skip(token, text, start))) {
       output.keep(start + token.length);
 
       return;
