@@ -34,8 +34,15 @@ const CYRILLIC_STEMS_IN_O = [
   'обрў', // obroʻ
   'парво', // parvo
 ].join('|');
-const POSSESSIVE_ENDING =
-  '(?=(?:м|нг|миз|нгиз)?(?:ни|нинг|га|гача|да|дан|даги|дек|дай|дир|гина|ми|ку|чи|ча)?$)';
+const PERSONS = 'м|нг|миз|нгиз';
+const CASES = 'ни|нинг|га|гача|да|дан|даги|дек|дай|дир|гина|ми|ку|чи|ча';
+const POSSESSIVE_ENDING = `(?=(?:${PERSONS})?(?:${CASES})?$)`;
+
+// ц is s at the end of a word and stays s before an ending: абзац, абзацлар,
+// абзацини. After the first endings here others may follow (абзацларники), but
+// the short ones must end the word, as stems go on with the same letters:
+// плацдарм, милиция. боцман and Донецк have no ending at all.
+const NOUN_ENDINGS = `(?=лар|ли|миз|сиз|(?:и(?:${PERSONS})?)?(?:нинг|ники|даги|(?:${CASES})?$))`;
 
 // Latin writes -yi after any vowel, and stems in ey end the same way: muzeyi,
 // from muzey, is музейи. So the y goes only after the stems in e that Cyrillic
@@ -151,7 +158,7 @@ export const CYRILLIC_TO_LATIN1995: Definition = {
     [/(?<=[ўғ])ъ|ъ(?=е)/, ''], // ўъ → o‘, ъе → ye
     [new RegExp(`(?<![${VOWELS}])ъ(?=[ёюя])`), ''], // съёмка → syomka, but маъюс → maʼyus
     [/(?<=ь)о/, 'yo'],
-    [new RegExp(`(?<=[${VOWELS}aeiou])ц$`), 's'], // абзац → abzas: ts only inside a word
+    [new RegExp(`(?<=[${VOWELS}aeiou])ц${NOUN_ENDINGS}`), 's'], // абзац → abzas, абзацлар → abzaslar: ts only inside a word
     [/(?<=^а)ц(?=[еи])/, 's'], // ацетон → aseton: а is a syllable of its own
     [new RegExp(`(?<=[${VOWELS}aeiou])ц`), 'ts'], // Latin vowels too: some tests mix scripts
     [/(?<=с)ҳ/, `${APOSTROPHE}h`], // сҳ → sʼh, not sh
