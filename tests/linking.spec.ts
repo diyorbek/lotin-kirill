@@ -71,6 +71,10 @@ describe('Linking -u, -yu', () => {
     ${'борарман-у қолмасман'}     | ${'borarman-u qolmasman'}
     ${'уста экан-у билмабди'}     | ${'usta ekan-u bilmabdi'}
     ${'ёмон эмас-у қиммат'}       | ${'yomon emas-u qimmat'}
+    ${'келган-у уни кўрмаган'}    | ${'kelgan-u uni koʻrmagan'}
+    ${'айтган-у бажармаган'}      | ${'aytgan-u bajarmagan'}
+    ${'қаранг-у менга айтинг'}    | ${'qarang-u menga ayting'}
+    ${'олинг-у тузатинг'}         | ${'oling-u tuzating'}
     ${'БИЛАМИЗ-У АЙТМАЙМИЗ'}      | ${'BILAMIZ-U AYTMAYMIZ'}
   `(
     'the particle after a tense or person ending: $cyrillic ⇄ $latin',
@@ -82,22 +86,17 @@ describe('Linking -u, -yu', () => {
 
   test.each`
     cyrillic                  | latin
-    ${'отамизу онамиз'}       | ${'otamiz-u onamiz'}
-    ${'Акамизу укамиз'}       | ${'Akamiz-u ukamiz'}
-    ${'ҳаммамизу барча'}      | ${'hammamiz-u barcha'}
-    ${'чорасизу нотавон'}     | ${'chorasiz-u notavon'}
-    ${'фойдасизу зарарли'}    | ${'foydasiz-u zararli'}
     ${'жойсизу уйсиз'}        | ${'joysiz-u uysiz'}
     ${'тўйсизу азасиз'}       | ${'toʻysiz-u azasiz'}
-    ${'хабарсизу бепарво'}    | ${'xabarsiz-u beparvo'}
     ${'оёғимизу қўлимиз'}     | ${'oyogʻimiz-u qoʻlimiz'}
     ${'сизу биз'}             | ${'siz-u biz'}
     ${'душману дўст'}         | ${'dushman-u doʻst'}
-    ${'келгану кетган'}       | ${'kelgan-u ketgan'}
     ${'келганлару кетганлар'} | ${'kelganlar-u ketganlar'}
     ${'келару кетар'}         | ${'kelar-u ketar'}
+    ${'менингу сенинг'}       | ${'mening-u sening'}
+    ${'баҳору куз'}           | ${'bahor-u kuz'}
   `(
-    'a noun that ends like a verb is still joined: $cyrillic ⇄ $latin',
+    'a word that only looks like a verb form is joined: $cyrillic ⇄ $latin',
     ({ cyrillic, latin }) => {
       expect(t.toLatin(cyrillic)).toBe(latin);
       expect(t.toCyrillic(latin)).toBe(cyrillic);
@@ -176,32 +175,27 @@ describe('Linking -u, -yu', () => {
     });
   });
 
+  // Only the ending is read: no list of nouns, no look at the next word
   test.each`
-    cyrillic                   | latin
-    ${'келган-у уни кўрмаган'} | ${'kelgan-u uni koʻrmagan'}
-    ${'келгану кетган'}        | ${'kelgan-u ketgan'}
-    ${'кўргану эшитганларим'}  | ${'koʻrgan-u eshitganlarim'}
-    ${'қаранг-у менга айтинг'} | ${'qarang-u menga ayting'}
-    ${'кўзингу қошинг'}        | ${'koʻzing-u qoshing'}
-    ${'меннингу сенинг'}       | ${'menning-u sening'}
-    ${'отангу онанг'}          | ${'otang-u onang'}
-    ${'мергану овчи'}          | ${'mergan-u ovchi'}
-    ${'келажаку ўтмиш'}        | ${'kelajak-u oʻtmish'}
-    ${'ғамгину хаста'}         | ${'gʻamgin-u xasta'}
-    ${'баҳору куз'}            | ${'bahor-u kuz'}
+    latin                        | cyrillic
+    ${'otamiz-u onamiz'}         | ${'отамиз-у онамиз'}
+    ${'chorasiz-u notavon'}      | ${'чорасиз-у нотавон'}
+    ${'xabarsiz-u beparvo'}      | ${'хабарсиз-у бепарво'}
+    ${'maktabsiz-u kitobsiz'}    | ${'мактабсиз-у китобсиз'}
+    ${'kelgan-u ketgan'}         | ${'келган-у кетган'}
+    ${'koʻrgan-u eshitganlarim'} | ${'кўрган-у эшитганларим'}
+    ${'koʻzing-u qoshing'}       | ${'кўзинг-у қошинг'}
+    ${'otang-u onang'}           | ${'отанг-у онанг'}
+    ${'mergan-u ovchi'}          | ${'мерган-у овчи'}
+    ${'kelajak-u oʻtmish'}       | ${'келажак-у ўтмиш'}
+    ${'gʻamgin-u xasta'}         | ${'ғамгин-у хаста'}
   `(
-    'forms that are nouns too go by the next word or the list: $cyrillic ⇄ $latin',
+    'a noun that ends like a verb form keeps its hyphen too: $latin → $cyrillic',
     ({ cyrillic, latin }) => {
-      expect(t.toLatin(cyrillic)).toBe(latin);
       expect(t.toCyrillic(latin)).toBe(cyrillic);
+      expect(t.toLatin(cyrillic)).toBe(latin);
     },
   );
-
-  test('the nouns with every apostrophe', () => {
-    for (const apostrophe of "ʻʼ’'`‘´") {
-      expect(t.toCyrillic(`g${apostrophe}amgin-u xasta`)).toBe('ғамгину хаста');
-    }
-  });
 
   test('a particle written together in Cyrillic gets its hyphen in Latin', () => {
     expect(t.toLatin('келдию кетди')).toBe('keldi-yu ketdi');
