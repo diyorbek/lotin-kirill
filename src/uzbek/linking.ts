@@ -139,21 +139,49 @@ const VOWEL_BEFORE = `(?<=${WORD_START}\\p{L}\\p{Ll}*[${VOWELS}])`;
 const FIRST_CONSONANTS = `(?:[${CONSONANTS}${CONSONANTS.toUpperCase()}][${CONSONANTS}]*)?`;
 const Y_BEFORE = `(?<=${WORD_START}(?:${FIRST_CONSONANTS}[${VOWELS}${VOWELS.toUpperCase()}]ъ?|${WORDS_IN_Y}))`;
 
-const IN_U = `(?<!${WORD_START}(?:${WORDS_IN_U}|\\p{L}*лл[ао]ҳу))`;
+// A word needs a vowel before the у: гну and Чжу end in у by themselves
+const NO_VOWEL = `[^${VOWELS}${VOWELS.toUpperCase()}\\P{L}]+у`;
 
-// Uzbek has no ы and щ: a sentence with one is Russian, where у and ю are endings.
+// The question particle -му of verse, after the endings -ар, -ур and -ғай: бўлурму,
+// чиқарму, қилғайму. Two letters before -арму: шарму ҳаё has the linking -u.
+const QUESTION_IN_MU = '(?:\\p{L}{2,}[ау]р|\\p{L}*[гғқ]ай)му';
+
+const IN_U = `(?<!${WORD_START}(?:${WORDS_IN_U}|${NO_VOWEL}|${QUESTION_IN_MU}|\\p{L}*лл[ао]ҳу))`;
+
+// Uzbek has no ы and щ, and no word и, в, с or к: a sentence with one of them is
+// Russian, where у and ю are endings. After a number в and с are units: 10 с.
 // The limit keeps a long text without full stops fast.
 const SENTENCE = '[^.!?…\\n]{0,200}';
-const NOT_RUSSIAN = `(?<![ыщЫЩ]${SENTENCE})(?!${SENTENCE}[ыщЫЩ])`;
+const RUSSIAN_WORD = `(?<![\\p{L}\\p{M}\\p{N}-]|\\p{N}${SPACE})[ивск](?=\\s)`;
+const RUSSIAN = `(?:[ыщЫЩ]|${RUSSIAN_WORD})`;
+const NOT_RUSSIAN = `(?<!${RUSSIAN}${SENTENCE})(?!${SENTENCE}${RUSSIAN})`;
 
 const WORD_AFTER = `(?=${SPACE}\\p{L})`;
 
+// A capital inside a sentence tells a name, which ends in у by itself: пойтахти
+// Могадишу катта. At the start of a line, a sentence, a quote or an item of a list
+// any word has the capital (Туну кун), so there only a second capital tells: Арзу
+// Гейбулла.
+const CAPITALIZED = '\\p{Lu}\\p{Ll}*';
+const INSIDE = `(?<=[\\p{L}\\p{N},;]${SPACE}${CAPITALIZED})`;
+const BEFORE_NAME = `(?<=${WORD_START}${CAPITALIZED})${SPACE}\\p{Lu}`;
+const NOT_NAME = `(?!${INSIDE}|${BEFORE_NAME})`;
+
 /** Run in this order: what the first one changes no longer ends in ю. */
 export const CYRILLIC_LINKING: Array<[RegExp, string]> = [
-  [new RegExp(`${Y_BEFORE}ю${WORD_AFTER}${NOT_RUSSIAN}`, 'u'), 'й-у'],
-  [new RegExp(`${VOWEL_BEFORE}ю${WORD_AFTER}${NOT_RUSSIAN}`, 'u'), '-ю'],
   [
-    new RegExp(`${CONSONANT_BEFORE}у${IN_U}${WORD_AFTER}${NOT_RUSSIAN}`, 'u'),
+    new RegExp(`${Y_BEFORE}ю${WORD_AFTER}${NOT_NAME}${NOT_RUSSIAN}`, 'u'),
+    'й-у',
+  ],
+  [
+    new RegExp(`${VOWEL_BEFORE}ю${WORD_AFTER}${NOT_NAME}${NOT_RUSSIAN}`, 'u'),
+    '-ю',
+  ],
+  [
+    new RegExp(
+      `${CONSONANT_BEFORE}у${IN_U}${WORD_AFTER}${NOT_NAME}${NOT_RUSSIAN}`,
+      'u',
+    ),
     '-у',
   ],
 ];
