@@ -2,6 +2,7 @@ import type { Definition } from '../engine';
 import { findLinks, ROMAN_NUMBER } from '../skip';
 import { CYRILLIC_DAN_PAIR, LATIN_DAN_PAIR } from './danPairs';
 import { CYRILLIC_DATE, LATIN_DATE } from './dates';
+import { isRomanNumber } from './initials';
 import { APOSTROPHE, TURNED_COMMA, unifyApostrophes } from './latin1995';
 import { CYRILLIC_LINKING, LATIN_LINKING } from './linking';
 
@@ -109,7 +110,7 @@ export const LATIN1995_TO_CYRILLIC: Definition = {
     [LATIN_DAN_PAIR, '-'], // kundan kunga → кундан-кунга
   ],
   normalize: unifyApostrophes,
-  skip: [ROMAN_NUMBER],
+  skip: [isRomanNumber],
   skipParts: findLinks,
 };
 

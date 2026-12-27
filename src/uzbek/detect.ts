@@ -62,13 +62,16 @@ export function detectText(text: string): Alphabet | undefined {
 }
 
 const LINKING = /-y?u$/i; // its rule reads the next word too
+const INITIAL = /^[IVX]\.$/; // or a numeral: its rule reads the words around it
 
 /**
  * The text in runs of words written in one alphabet, so that rules across words
  * still apply. A word that reads the same in both Latin alphabets counts as
  * latin1995, with the same result; spaces, numbers and punctuation join the run
  * of the word after them: 25 март stays together. So does a linking -u with the
- * word after it, also when only one of the two has a sign: ong-u şuur.
+ * word after it, also when only one of the two has a sign: ong-u şuur. An initial
+ * that could be a numeral does so at the start of a line (I. Şodiyev), and stays
+ * with the words before it elsewhere.
  *
  * Each line is split on its own, so a text gives the same runs whole and line
  * by line. A line without letters has no alphabet (undefined): nothing tells
@@ -99,8 +102,8 @@ export function splitByAlphabet(
     const lineEnd = newline === -1 ? text.length : newline + 1;
     let current: Alphabet | undefined;
     let end = lineStart; // where the last word of the current run ends
-    let previousEnd = lineStart; // where the word before that one ends
-    let linking = false; // whether the last word has a hyphen and u: ong-u
+    let previousEnd = lineStart; // where the word before it and those joined to it ends
+    let joining = false; // whether the last word joins the next one: ong-u, I.
     let signless = false; // whether it reads the same in both Latin alphabets
     let blank = true;
 
@@ -111,22 +114,29 @@ export function splitByAlphabet(
 
       if (hasLetters(word)) {
         const sign = detectWord(word);
+        const initial = INITIAL.test(word);
         const inherited =
-          linking && current === 'latin2026' ? current : 'latin1995';
+          (joining || initial) && current === 'latin2026'
+            ? current
+            : 'latin1995';
         const alphabet = sign ?? inherited;
 
         if (!current) {
           startRun(alphabet, lineStart);
         } else if (alphabet !== current) {
-          const joinsLast = linking && signless && alphabet === 'latin2026';
+          const joinsLast = joining && signless && alphabet === 'latin2026';
 
           startRun(alphabet, joinsLast ? previousEnd : end);
         }
 
         current = alphabet;
-        previousEnd = end;
+
+        if (!joining || !signless) {
+          previousEnd = end;
+        }
+
         end = match.index + word.length;
-        linking = LINKING.test(word);
+        joining = LINKING.test(word) || (initial && previousEnd === lineStart);
         signless = !sign;
       }
 

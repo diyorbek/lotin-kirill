@@ -29,8 +29,13 @@ export interface Definition extends Exceptions {
    * is one in a part that `skipParts` finds or right next to it.
    */
   textRules?: Array<[RegExp, string]>;
-  /** Tokens to leave as they are, e.g. Roman numerals. */
-  skip?: Array<RegExp | ((token: string) => boolean)>;
+  /**
+   * Tokens to leave as they are, e.g. Roman numerals. A function also gets the
+   * whole text and where the token starts in it, to look at what is around it.
+   */
+  skip?: Array<
+    RegExp | ((token: string, text: string, index: number) => boolean)
+  >;
   /**
    * Parts of a token to leave as they are, e.g. links: [start, end] of each, in
    * order. What is around them is transliterated as a token of its own.
