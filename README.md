@@ -7,7 +7,7 @@
 [![](https://img.shields.io/bundlephobia/minzip/lotin-kirill)](https://bundlephobia.com/result?p=lotin-kirill)
 [![](https://img.shields.io/npm/l/lotin-kirill)](https://npmjs.com/lotin-kirill)
 
-Transliterator for Uzbek text with high accuracy, between the 1995 and 2026 Latin alphabets and Cyrillic. Used at [transliterator.uz](https://transliterator.uz/)
+Transliterator for Uzbek text with high accuracy, between the 1995 and 2026 Latin alphabets and Cyrillic. Used at [fayll.uz](https://fayll.uz/?utm_source=lotin-kirill&utm_medium=readme&utm_campaign=library)
 
 ### [Oʻzbek tilida oʻqish](https://github.com/diyorbek/lotin-kirill/blob/master/README_UZ.md)
 
@@ -56,11 +56,11 @@ The library writes `oʻ` and `gʻ` with `ʻ` (U+02BB) and the apostrophe with `�
 
 Dates take a hyphen in Latin and a space in Cyrillic: `25-mart` ⇄ `25 март`, `1991-yil` ⇄ `1991 йил`, `1990-yillar` ⇄ `1990 йиллар`. Other numbers stay as they are: `5 yil` (five years) ⇄ `5 йил`.
 
-The `-u` (`-yu` after a vowel) that links two words like "and" takes a hyphen in Latin and is joined to the first word in Cyrillic: `sen-u men` ⇄ `сену мен`, `katta-yu kichik` ⇄ `каттаю кичик`. The particle after a verb has a hyphen in both: `dedim-u, …` ⇄ `дедим-у, …`. From Cyrillic this goes by the ending of the word and its capital letter: a capitalized word stays whole inside a sentence (`пойтахти Могадишу катта`) and before another capitalized word (`Арзу Гейбулла`). At the start of a sentence a name that ends in `у` by itself still gets the hyphen (`Могадишу шаҳри` → `Mogadish-u shahri`), and so can a foreign word in lowercase; a pair of names (`Фарҳоду Ширин`) loses it. Add such a word as an [exception](#exceptional-words), whole (`Mogadishu`) or with its hyphen (`Farhod-u`).
+The `-u` (`-yu` after a vowel) that links two words like "and" takes a hyphen in Latin and is joined to the first word in Cyrillic: `sen-u men` ⇄ `сену мен`, `katta-yu kichik` ⇄ `каттаю кичик`. The particle after a verb has a hyphen in both: `dedim-u, …` ⇄ `дедим-у, …`. From Cyrillic this goes by the ending of the word and its capital letter: a capitalized word stays whole inside a sentence (`пойтахти Могадишу катта`) and before another capitalized word (`Арзу Гейбулла`). At the start of a sentence a name that ends in `у` by itself still gets the hyphen (`Могадишу шаҳри` → `Mogadish-u shahri`), and so can a foreign word in lowercase; a pair of names (`Фарҳоду Ширин`) loses it. [`analyze`](#words-with-two-readings) reports these words at the start of a sentence. Add such a word as an [exception](#exceptional-words), whole (`Mogadishu`) or with its hyphen (`Farhod-u`).
 
 A pair whose second part repeats the stem of a first part in -dan takes a hyphen in Cyrillic and a space in Latin: `тўғридан-тўғри` ⇄ `toʻgʻridan toʻgʻri`, `йилдан-йилга` ⇄ `yildan yilga`. Pairs of two stems keep the hyphen: `ундан-бундан` ⇄ `undan-bundan`. Latin writes a phrase as two words too, so from Latin a bare repeat gets the hyphen only for the stems that make such pairs, such as `koʻp`, `toʻgʻri` and `yangi`: `gapdan gap chiqdi` ⇄ `гапдан гап чиқди`. With -ga every stem does: `darsdan darsga` ⇄ `дарсдан-дарсга`.
 
-Roman numerals stay as they are: `XX asr` ⇄ `XX аср`, `IV. Bob` ⇄ `IV. Боб`. From Latin to Cyrillic, one letter with a dot is an initial: `V. I. Lenin` → `В. И. Ленин`. Only `I.`, `V.` and `X.` at the start of a line are numerals, when no capital follows: `I. bob` → `I. боб`. A heading like `I. Kirish` looks the same as `I. Karimov`, so it becomes `И. Кириш`.
+Roman numerals stay as they are: `XX asr` ⇄ `XX аср`, `IV. Bob` ⇄ `IV. Боб`. From Latin to Cyrillic, one letter with a dot is an initial: `V. I. Lenin` → `В. И. Ленин`. Only `I.`, `V.` and `X.` at the start of a line are numerals, when no capital follows: `I. bob` → `I. боб`. A heading like `I. Kirish` looks the same as `I. Karimov`, so it becomes `И. Кириш`; [`analyze`](#words-with-two-readings) reports both.
 
 No rule reads across a line break, so a long text can be converted line by line, or in chunks that end at a line break, with the same result as a whole.
 
@@ -176,6 +176,35 @@ You can add exceptions later, or remove all of them:
 transliterator.addExceptions([{ latin1995: 'nol', cyrillic: 'ноль' }]);
 transliterator.clearExceptions();
 ```
+
+### Words with two readings
+
+Some words are spelled the same in one alphabet and differently in the other, and only the meaning tells which one it is: `tush` is `туш` (noon, a dream) or `тушь` (ink). `transliterate` has to pick one. `analyze` gives the same text and lists such words, so that a person can check them:
+
+```js
+transliterator.analyze('Qora tush oldim', {
+  from: 'latin1995',
+  to: 'cyrillic',
+});
+// -> {
+//   text: 'Қора туш олдим',
+//   ambiguities: [
+//     { source: 'tush', sourceIndex: 5, result: 'туш', resultIndex: 5, alternatives: ['тушь'] },
+//   ],
+// }
+```
+
+`sourceIndex` is where the word starts in your text, `resultIndex` where it starts in the output. These words are reported:
+
+| To       | Words                                                                      | Example                                         |
+| -------- | -------------------------------------------------------------------------- | ----------------------------------------------- |
+| Cyrillic | `tush`, `tol`, and `yod` with or without an ending                         | `yodni` → `ёдни` or `йодни`                     |
+| Cyrillic | `I.`, `V.`, `X.` at the start of a line, before a capital                  | `I. Kirish` → `И. Кириш` or `I. Кириш`          |
+| Cyrillic | a word in `-sa` with `-yu`, before a word                                  | `madrasa-yu masjid` → `мадраса-ю` or `мадрасаю` |
+| Latin    | verb forms such as `ёққан`, `йиққан`, `сиққан`, `оққан`, `соққан`          | `ёққан` → `yoqqan` or `yogʻgan`                 |
+| Latin    | a capitalized word in `-у`, `-ю` at the start of a sentence, before a word | `Могадишу шаҳри` → `Mogadish-u` or `Mogadishu`  |
+
+The list isn't a check for every mistake: a foreign word that the library doesn't know isn't reported. An [exception](#exceptional-words) settles a word, so it's no longer reported. `analyze` reads the text twice and takes about twice as long as `transliterate`.
 
 ### Text in pieces
 

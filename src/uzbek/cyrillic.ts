@@ -56,6 +56,15 @@ const LATIN_STEMS_IN_E = [
   'tole', // толе
 ].join('|');
 
+/** The rules across words from Latin, with this for the linking -u. */
+export function latinTextRules(linking: RegExp): Array<[RegExp, string]> {
+  return [
+    [LATIN_DATE, ' '], // 25-mart → 25 март
+    [linking, ''], // sen-u men → сену мен
+    [LATIN_DAN_PAIR, '-'], // kundan kunga → кундан-кунга
+  ];
+}
+
 export const LATIN1995_TO_CYRILLIC: Definition = {
   letters: [
     ['a', 'а'],
@@ -104,15 +113,22 @@ export const LATIN1995_TO_CYRILLIC: Definition = {
     [new RegExp(`(?<=^(?:${LATIN_STEMS_IN_G}))gg(?=[au])`), 'кк'], // teggan → теккан
     [new RegExp(`(?<=^(?:${LATIN_STEMS_IN_E}))y(?=i)`), ''], // mavqeyi → мавқеи
   ],
-  textRules: [
-    [LATIN_DATE, ' '], // 25-mart → 25 март
-    [LATIN_LINKING, ''], // sen-u men → сену мен
-    [LATIN_DAN_PAIR, '-'], // kundan kunga → кундан-кунга
-  ],
+  textRules: latinTextRules(LATIN_LINKING),
   normalize: unifyApostrophes,
   skip: [isRomanNumber],
   skipParts: findLinks,
 };
+
+/** The rules across words from Cyrillic, with these for the linking -u. */
+export function cyrillicTextRules(
+  linking: Array<[RegExp, string]>,
+): Array<[RegExp, string]> {
+  return [
+    [CYRILLIC_DATE, '-'], // 25 март → 25-mart
+    ...linking, // сену мен → sen-u men
+    [CYRILLIC_DAN_PAIR, ' '], // кундан-кунга → kundan kunga
+  ];
+}
 
 export const CYRILLIC_TO_LATIN1995: Definition = {
   letters: [
@@ -178,11 +194,7 @@ export const CYRILLIC_TO_LATIN1995: Definition = {
       `g${TURNED_COMMA}g`,
     ], // тоққа → togʻga
   ],
-  textRules: [
-    [CYRILLIC_DATE, '-'], // 25 март → 25-mart
-    ...CYRILLIC_LINKING, // сену мен → sen-u men
-    [CYRILLIC_DAN_PAIR, ' '], // кундан-кунга → kundan kunga
-  ],
+  textRules: cyrillicTextRules(CYRILLIC_LINKING),
   skip: [ROMAN_NUMBER],
   skipParts: findLinks,
 };

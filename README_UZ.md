@@ -56,11 +56,11 @@ Kutubxona `oʻ` va `gʻ` harflarini `ʻ` (U+02BB), tutuq belgisini esa `ʼ` (U+0
 
 Sanalar lotinchada chiziqcha bilan, kirillchada boʻsh joy bilan yoziladi: `25-mart` ⇄ `25 март`, `1991-yil` ⇄ `1991 йил`, `1990-yillar` ⇄ `1990 йиллар`. Boshqa sonlar oʻzgarmaydi: `5 yil` (besh yil) ⇄ `5 йил`.
 
-Ikki soʻzni “va” kabi bogʻlagan `-u` (unlidan keyin `-yu`) lotinchada chiziqcha bilan, kirillchada birinchi soʻzga qoʻshib yoziladi: `sen-u men` ⇄ `сену мен`, `katta-yu kichik` ⇄ `каттаю кичик`. Feʼldan keyingi yuklama ikkala yozuvda ham chiziqcha bilan yoziladi: `dedim-u, …` ⇄ `дедим-у, …`. Kirillchadan oʻgirishda bu soʻzning oxiriga va bosh harfiga qarab aniqlanadi: bosh harf bilan yozilgan soʻz gap ichida (`пойтахти Могадишу катта`) va bosh harf bilan yozilgan boshqa soʻzdan oldin (`Арзу Гейбулла`) chiziqchasiz qoladi. Gap boshida esa oʻzi `у` bilan tugaydigan ism baribir chiziqcha oladi (`Могадишу шаҳри` → `Mogadish-u shahri`), kichik harf bilan yozilgan chet soʻz ham olishi mumkin; juft ismlar (`Фарҳоду Ширин`) esa chiziqchasiz qoladi. Bunday soʻzni [istisno](#istisno-soʻzlar) sifatida qoʻshing: chiziqchasiz (`Mogadishu`) yoki chiziqchasi bilan (`Farhod-u`).
+Ikki soʻzni “va” kabi bogʻlagan `-u` (unlidan keyin `-yu`) lotinchada chiziqcha bilan, kirillchada birinchi soʻzga qoʻshib yoziladi: `sen-u men` ⇄ `сену мен`, `katta-yu kichik` ⇄ `каттаю кичик`. Feʼldan keyingi yuklama ikkala yozuvda ham chiziqcha bilan yoziladi: `dedim-u, …` ⇄ `дедим-у, …`. Kirillchadan oʻgirishda bu soʻzning oxiriga va bosh harfiga qarab aniqlanadi: bosh harf bilan yozilgan soʻz gap ichida (`пойтахти Могадишу катта`) va bosh harf bilan yozilgan boshqa soʻzdan oldin (`Арзу Гейбулла`) chiziqchasiz qoladi. Gap boshida esa oʻzi `у` bilan tugaydigan ism baribir chiziqcha oladi (`Могадишу шаҳри` → `Mogadish-u shahri`), kichik harf bilan yozilgan chet soʻz ham olishi mumkin; juft ismlar (`Фарҳоду Ширин`) esa chiziqchasiz qoladi. Gap boshidagi bunday soʻzlarni [`analyze`](#ikki-xil-oʻqiladigan-soʻzlar) koʻrsatadi. Bunday soʻzni [istisno](#istisno-soʻzlar) sifatida qoʻshing: chiziqchasiz (`Mogadishu`) yoki chiziqchasi bilan (`Farhod-u`).
 
 Birinchi qismi -dan qoʻshimchali takror soʻzlar kirillchada chiziqcha bilan, lotinchada ajratib yoziladi: `тўғридан-тўғри` ⇄ `toʻgʻridan toʻgʻri`, `йилдан-йилга` ⇄ `yildan yilga`. Oʻzagi boshqa-boshqa juft soʻzlar chiziqchani saqlaydi: `ундан-бундан` ⇄ `undan-bundan`. Lotinchada soʻz birikmasi ham ajratib yoziladi, shuning uchun lotinchadan qoʻshimchasiz takror faqat shunday juft hosil qiladigan oʻzaklarda chiziqcha oladi, masalan `koʻp`, `toʻgʻri`, `yangi`: `gapdan gap chiqdi` ⇄ `гапдан гап чиқди`. -ga bilan esa har qanday oʻzak oladi: `darsdan darsga` ⇄ `дарсдан-дарсга`.
 
-Rim raqamlari oʻzgarmaydi: `XX asr` ⇄ `XX аср`, `IV. Bob` ⇄ `IV. Боб`. Lotindan kirillga oʻgirishda nuqtali bitta harf ismning bosh harfi hisoblanadi: `V. I. Lenin` → `В. И. Ленин`. Faqat qator boshidagi `I.`, `V.` va `X.` dan keyin bosh harf kelmasa, ular raqam boʻladi: `I. bob` → `I. боб`. `I. Kirish` kabi sarlavha `I. Karimov` bilan bir xil koʻrinadi, shuning uchun u `И. Кириш` boʻladi.
+Rim raqamlari oʻzgarmaydi: `XX asr` ⇄ `XX аср`, `IV. Bob` ⇄ `IV. Боб`. Lotindan kirillga oʻgirishda nuqtali bitta harf ismning bosh harfi hisoblanadi: `V. I. Lenin` → `В. И. Ленин`. Faqat qator boshidagi `I.`, `V.` va `X.` dan keyin bosh harf kelmasa, ular raqam boʻladi: `I. bob` → `I. боб`. `I. Kirish` kabi sarlavha `I. Karimov` bilan bir xil koʻrinadi, shuning uchun u `И. Кириш` boʻladi; [`analyze`](#ikki-xil-oʻqiladigan-soʻzlar) ikkalasini ham koʻrsatadi.
 
 Hech bir qoida qator oxiridan oʻtib oʻqimaydi, shuning uchun uzun matnni qatorma-qator yoki qator oxirida tugaydigan boʻlaklarda oʻgirish mumkin: natija butun matnni oʻgirgandagi bilan bir xil boʻladi.
 
@@ -163,6 +163,35 @@ Istisnolarni keyinroq qoʻshish yoki hammasini oʻchirish mumkin:
 transliterator.addExceptions([{ latin1995: 'nol', cyrillic: 'ноль' }]);
 transliterator.clearExceptions();
 ```
+
+### Ikki xil oʻqiladigan soʻzlar
+
+Baʼzi soʻzlar bir alifboda bir xil, ikkinchisida har xil yoziladi va qaysi biri ekanini faqat maʼnosi koʻrsatadi: `tush` — `туш` (tush payti, uyqudagi tush) yoki `тушь` (siyoh). `transliterate` ulardan birini tanlaydi. `analyze` xuddi shu matnni beradi va bunday soʻzlarni sanab oʻtadi, ularni odam tekshirishi mumkin:
+
+```js
+transliterator.analyze('Qora tush oldim', {
+  from: 'latin1995',
+  to: 'cyrillic',
+});
+// -> {
+//   text: 'Қора туш олдим',
+//   ambiguities: [
+//     { source: 'tush', sourceIndex: 5, result: 'туш', resultIndex: 5, alternatives: ['тушь'] },
+//   ],
+// }
+```
+
+`sourceIndex` — soʻz berilgan matnda, `resultIndex` — natijada boshlangan joy. Quyidagi soʻzlar koʻrsatiladi:
+
+| Yoʻnalish | Soʻzlar                                                                                | Misol                                             |
+| --------- | -------------------------------------------------------------------------------------- | ------------------------------------------------- |
+| kirillga  | `tush`, `tol`, shuningdek `yod` (qoʻshimcha bilan ham)                                 | `yodni` → `ёдни` yoki `йодни`                     |
+| kirillga  | qator boshida, bosh harfdan oldin kelgan `I.`, `V.`, `X.`                              | `I. Kirish` → `И. Кириш` yoki `I. Кириш`          |
+| kirillga  | boshqa soʻzdan oldin kelgan, `-sa` bilan tugab `-yu` olgan soʻz                        | `madrasa-yu masjid` → `мадраса-ю` yoki `мадрасаю` |
+| lotinga   | `ёққан`, `йиққан`, `сиққан`, `оққан`, `соққан` kabi feʼl shakllari                     | `ёққан` → `yoqqan` yoki `yogʻgan`                 |
+| lotinga   | gap boshida, boshqa soʻzdan oldin kelgan, bosh harfli va `-у`, `-ю` bilan tugagan soʻz | `Могадишу шаҳри` → `Mogadish-u` yoki `Mogadishu`  |
+
+Bu roʻyxat hamma xatoni koʻrsatmaydi: kutubxona bilmaydigan chet soʻz unga kirmaydi. [Istisno](#istisno-soʻzlar) sifatida qoʻshilgan soʻz aniq hisoblanadi va endi koʻrsatilmaydi. `analyze` matnni ikki marta oʻqiydi, shuning uchun `transliterate` dan taxminan ikki barobar sekin.
 
 ### Boʻlaklarga boʻlingan matn
 

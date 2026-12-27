@@ -1,11 +1,17 @@
 import { chain, Output, type Path, Transliteration } from '../engine';
+import { compareReadings, findWordEdges } from './ambiguities';
 import { CYRILLIC_TO_LATIN1995, LATIN1995_TO_CYRILLIC } from './cyrillic';
 import { detectText, splitByAlphabet } from './detect';
 import { libraryLatin } from './latin1995';
 import { LATIN1995_TO_LATIN2026, LATIN2026_TO_LATIN1995 } from './latin2026';
 import {
+  OTHER_CYRILLIC_TO_LATIN1995,
+  OTHER_LATIN1995_TO_CYRILLIC,
+} from './otherReading';
+import {
   ALPHABETS,
   type Alphabet,
+  type Analysis,
   type Direction,
   type ExceptionalWord,
   type Transliterator,
@@ -13,15 +19,20 @@ import {
 } from './types';
 
 // latin1995 is the hub: latin2026 ⇄ latin1995 ⇄ cyrillic
-export function createTransliterator({
-  exceptions = [],
-}: TransliteratorOptions = {}): Transliterator {
-  const edges = {
-    latin1995ToCyrillic: new Transliteration(LATIN1995_TO_CYRILLIC),
-    cyrillicToLatin1995: new Transliteration(CYRILLIC_TO_LATIN1995),
-    latin1995ToLatin2026: new Transliteration(LATIN1995_TO_LATIN2026),
-    latin2026ToLatin1995: new Transliteration(LATIN2026_TO_LATIN1995),
-  };
+type Edges = Record<
+  | 'latin1995ToCyrillic'
+  | 'cyrillicToLatin1995'
+  | 'latin1995ToLatin2026'
+  | 'latin2026ToLatin1995',
+  Transliteration
+>;
+
+type Paths = Record<Alphabet, Record<Alphabet, Path>>;
+
+const unchanged: Path = (text, cuts) => [text, cuts];
+
+/** The way between any two alphabets; latin2026 ⇄ cyrillic goes through latin1995. */
+function connect(edges: Edges): Paths {
   const path =
     (edge: Transliteration): Path =>
     (text, cuts) =>
@@ -31,10 +42,7 @@ export function createTransliterator({
   const latin1995ToLatin2026 = path(edges.latin1995ToLatin2026);
   const latin2026ToLatin1995 = path(edges.latin2026ToLatin1995);
 
-  const unchanged: Path = (text, cuts) => [text, cuts];
-
-  // Every direction; latin2026 ⇄ cyrillic goes through latin1995
-  const paths: Record<Alphabet, Record<Alphabet, Path>> = {
+  return {
     latin1995: {
       latin1995: unchanged,
       latin2026: latin1995ToLatin2026,
@@ -51,11 +59,37 @@ export function createTransliterator({
       cyrillic: unchanged,
     },
   };
+}
+
+export function createTransliterator({
+  exceptions = [],
+}: TransliteratorOptions = {}): Transliterator {
+  const edges: Edges = {
+    latin1995ToCyrillic: new Transliteration(LATIN1995_TO_CYRILLIC),
+    cyrillicToLatin1995: new Transliteration(CYRILLIC_TO_LATIN1995),
+    latin1995ToLatin2026: new Transliteration(LATIN1995_TO_LATIN2026),
+    latin2026ToLatin1995: new Transliteration(LATIN2026_TO_LATIN1995),
+  };
+  const paths = connect(edges);
+
+  // The other reading of words that have two, with the same exceptions
+  const otherPaths = connect({
+    ...edges,
+    latin1995ToCyrillic: new Transliteration(
+      OTHER_LATIN1995_TO_CYRILLIC,
+      edges.latin1995ToCyrillic,
+    ),
+    cyrillicToLatin1995: new Transliteration(
+      OTHER_CYRILLIC_TO_LATIN1995,
+      edges.cyrillicToLatin1995,
+    ),
+  });
 
   function transliterateWithCuts(
     text: string,
     cuts: readonly number[],
     { from, to }: Direction,
+    using: Paths = paths,
   ): [string, readonly number[]] {
     if (from !== 'auto' && !ALPHABETS.includes(from)) {
       throw new Error(`Unknown alphabet: ${from}`);
@@ -66,7 +100,7 @@ export function createTransliterator({
     }
 
     if (from !== 'auto') {
-      return paths[from][to](text, cuts);
+      return using[from][to](text, cuts);
     }
 
     const output = new Output(text, cuts);
@@ -74,7 +108,7 @@ export function createTransliterator({
 
     for (const [alphabet, run] of splitByAlphabet(text)) {
       // A line without letters stays as it is
-      const transliterateRun = alphabet ? paths[alphabet][to] : unchanged;
+      const transliterateRun = alphabet ? using[alphabet][to] : unchanged;
 
       end += run.length;
 
@@ -92,6 +126,17 @@ export function createTransliterator({
   const transliterator: Transliterator = {
     transliterate(text: string, direction: Direction): string {
       return transliterateWithCuts(text, [], direction)[0];
+    },
+
+    analyze(text: string, direction: Direction): Analysis {
+      const edges = findWordEdges(text);
+      const reading = transliterateWithCuts(text, edges, direction);
+      const other = transliterateWithCuts(text, edges, direction, otherPaths);
+
+      return {
+        text: reading[0],
+        ambiguities: compareReadings(text, edges, reading, other),
+      };
     },
 
     transliterateParts(parts: string[], direction: Direction): string[] {
