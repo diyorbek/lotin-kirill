@@ -10,6 +10,7 @@ const LIST_NUMBER = /^[IVX]\.$/;
 
 const LETTER_OR_DIGIT = /[\p{L}\p{N}]/u;
 const CAPITAL_AFTER = /[^\S\r\n]+\p{Lu}/uy;
+const INITIAL_AFTER = /[^\S\r\n]+\p{Lu}[\p{Ll}ʻʼ’'`‘´]?\./uy; // A., Sh., Oʻ.
 
 /**
  * Whether the token that starts at `index` is a Roman numeral, also as a list
@@ -29,13 +30,35 @@ export function isRomanNumber(
     return true;
   }
 
-  CAPITAL_AFTER.lastIndex = index + token.length;
-
   return (
     LIST_NUMBER.test(token) &&
     startsLine(text, index) &&
-    !CAPITAL_AFTER.test(text)
+    !isAt(CAPITAL_AFTER, text, index + token.length)
   );
+}
+
+/**
+ * The other reading, where a list number may have a capital after it: I. Kirish.
+ * Two initials in a row are still a name: V. I. Lenin.
+ */
+export function isOtherRomanNumber(
+  token: string,
+  text: string,
+  index: number,
+): boolean {
+  return (
+    isRomanNumber(token, text, index) ||
+    (LIST_NUMBER.test(token) &&
+      startsLine(text, index) &&
+      !isAt(INITIAL_AFTER, text, index + token.length))
+  );
+}
+
+/** Whether a sticky pattern matches the text at `index`. */
+function isAt(pattern: RegExp, text: string, index: number): boolean {
+  pattern.lastIndex = index;
+
+  return pattern.test(text);
 }
 
 /** Whether there are no letters or digits before `index` on its line. */

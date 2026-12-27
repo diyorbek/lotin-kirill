@@ -16,10 +16,14 @@ export class Transliteration {
   private skipParts: NonNullable<Definition['skipParts']>;
   private word: RegExp;
   private isWord: RegExp;
-  private wordExceptions = new Lexicon();
-  private tokenExceptions = new Lexicon(); // keys that aren't plain words, e.g. "U+00D3"
+  private wordExceptions: Lexicon;
+  private tokenExceptions: Lexicon; // keys that aren't plain words, e.g. "U+00D3"
 
-  constructor(definition: Definition) {
+  /**
+   * With `sameExceptions`, both transliterations use one set of exceptions, also
+   * those added later: for two readings of the same words by different rules.
+   */
+  constructor(definition: Definition, sameExceptions?: Transliteration) {
     const word = definition.word ?? DEFAULT_WORD;
     const flags = (re: RegExp, extra = '') =>
       re.flags.replace(/[gy]/g, '') + extra;
@@ -55,6 +59,8 @@ export class Transliteration {
     this.skipParts = definition.skipParts ?? (() => NO_PARTS);
     this.word = new RegExp(word.source, flags(word, 'g'));
     this.isWord = new RegExp(`^(?:${word.source})$`, flags(word));
+    this.wordExceptions = sameExceptions?.wordExceptions ?? new Lexicon();
+    this.tokenExceptions = sameExceptions?.tokenExceptions ?? new Lexicon();
     this.addExceptions(definition);
   }
 

@@ -1,5 +1,7 @@
 export type {
   Alphabet,
+  Ambiguity,
+  Analysis,
   Direction,
   ExceptionalWord,
   Transliterator,

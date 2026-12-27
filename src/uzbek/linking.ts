@@ -165,26 +165,28 @@ const WORD_AFTER = `(?=${SPACE}\\p{L})`;
 const CAPITALIZED = '\\p{Lu}\\p{Ll}*';
 const INSIDE = `(?<=[\\p{L}\\p{N},;]${SPACE}${CAPITALIZED})`;
 const BEFORE_NAME = `(?<=${WORD_START}${CAPITALIZED})${SPACE}\\p{Lu}`;
-const NOT_NAME = `(?!${INSIDE}|${BEFORE_NAME})`;
+const NAME = `(?:${INSIDE}|${BEFORE_NAME})`;
+
+// At the start of a sentence the next word can mislead: Могадишу шаҳри is a name,
+// Фарҳоду Ширин a pair. This reads the word there the other way.
+const BEFORE_LOWERCASE = `(?<=${WORD_START}${CAPITALIZED})(?!${SPACE}\\p{Lu})`;
+const OTHER_NAME = `(?:${INSIDE}|${BEFORE_LOWERCASE})`;
 
 /** Run in this order: what the first one changes no longer ends in ю. */
-export const CYRILLIC_LINKING: Array<[RegExp, string]> = [
-  [
-    new RegExp(`${Y_BEFORE}ю${WORD_AFTER}${NOT_NAME}${NOT_RUSSIAN}`, 'u'),
-    'й-у',
-  ],
-  [
-    new RegExp(`${VOWEL_BEFORE}ю${WORD_AFTER}${NOT_NAME}${NOT_RUSSIAN}`, 'u'),
-    '-ю',
-  ],
-  [
-    new RegExp(
-      `${CONSONANT_BEFORE}у${IN_U}${WORD_AFTER}${NOT_NAME}${NOT_RUSSIAN}`,
-      'u',
-    ),
-    '-у',
-  ],
-];
+function linkingRules(name: string): Array<[RegExp, string]> {
+  const next = `${WORD_AFTER}(?!${name})${NOT_RUSSIAN}`;
+
+  return [
+    [new RegExp(`${Y_BEFORE}ю${next}`, 'u'), 'й-у'],
+    [new RegExp(`${VOWEL_BEFORE}ю${next}`, 'u'), '-ю'],
+    [new RegExp(`${CONSONANT_BEFORE}у${IN_U}${next}`, 'u'), '-у'],
+  ];
+}
+
+export const CYRILLIC_LINKING = linkingRules(NAME);
+
+/** The other reading of a capitalized word at the start of a sentence. */
+export const OTHER_CYRILLIC_LINKING = linkingRules(OTHER_NAME);
 
 const APOSTROPHES = "[ʻʼ’'`‘´]";
 const LATIN_LETTER = `(?:[\\p{L}\\p{M}]|${APOSTROPHES})`;
@@ -224,8 +226,17 @@ const VERB = `(?:${[
 // The engine leaves links alone, but not usernames and file names: @sen-u, kitob.txt-u
 const LINK = `(?:[/@]\\S*|\\p{L}{3}\\.\\p{L}+)`;
 
+const NOT_VERB = `(?<!${VERB})`;
+
 /** The hyphen before a linking -u, -yu. Not in a drawn-out sound: u-u. */
-export const LATIN_LINKING = new RegExp(
-  `(?<=${STEM})(?<!${VERB})-(?=y?u${SPACE}\\p{L})(?<!${LINK}-)`,
-  'iu',
-);
+function latinLinking(notVerb: string): RegExp {
+  return new RegExp(
+    `(?<=${STEM})${notVerb}-(?=y?u${SPACE}\\p{L})(?<!${LINK}-)`,
+    'iu',
+  );
+}
+
+export const LATIN_LINKING = latinLinking(NOT_VERB);
+
+/** The other reading of a word in -sa: a noun (madrasa-yu), not a verb (kelsa-yu). */
+export const OTHER_LATIN_LINKING = latinLinking(`(?:${NOT_VERB}|(?<=sa))`);
